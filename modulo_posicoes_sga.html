@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo de Posições — People SG&A | Petlove</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+  --purple-dark:#3D1A8C;--purple:#5A31D8;--purple-mid:#7B52E0;
+  --purple-light:#EAE4FB;--purple-xlight:#F5F2FF;
+  --coral:#E8543A;--coral-light:#FFF0ED;
+  --green:#22C55E;--green-light:#DCFCE7;
+  --yellow:#F6C90E;--yellow-light:#FFFBE6;
+  --blue:#3B82F6;--blue-light:#EFF6FF;
+  --text:#1A1040;--text-mid:#4B4073;--text-light:#9186B8;
+  --border:#DDD5F5;--bg:#F7F5FF;--white:#FFFFFF;
+  --shadow:0 4px 24px rgba(90,49,216,.10);
+  --radius:14px;--radius-sm:8px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Nunito Sans",sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* LOGIN */
+#login-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2D1270 0%,var(--purple-dark) 40%,var(--purple) 100%)}
+.login-card{background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.3);padding:48px 40px 40px;width:100%;max-width:400px;animation:loginIn .5s ease}
+@keyframes loginIn{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+.login-logo{display:flex;align-items:center;gap:14px;margin-bottom:32px;justify-content:center}
+.login-logo img{width:52px;height:52px;border-radius:50%;object-fit:cover}
+.login-brand{font-family:"Nunito",sans-serif;font-size:22px;font-weight:900;color:var(--purple-dark)}
+.login-sub{font-size:12px;color:var(--text-light);font-weight:600}
+.login-field{margin-bottom:16px}
+.login-field label{display:block;font-size:12px;font-weight:700;color:var(--text-mid);margin-bottom:6px}
+.login-field input{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;font-family:inherit;outline:none;transition:border-color .2s}
+.login-field input:focus{border-color:var(--purple)}
+.login-btn{width:100%;padding:13px;background:var(--purple);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:800;cursor:pointer;font-family:"Nunito",sans-serif;transition:background .2s;margin-top:8px}
+.login-btn:hover{background:var(--purple-dark)}
+.login-error{color:var(--coral);font-size:12px;margin-top:8px;font-weight:600;display:none}
+.login-creds{margin-top:20px;background:var(--purple-xlight);border-radius:var(--radius-sm);padding:12px 16px;font-size:11px;color:var(--text-mid)}
+.login-creds strong{color:var(--purple-dark);display:block;margin-bottom:6px}
+.login-creds table{width:100%;border-collapse:collapse}
+.login-creds td{padding:2px 6px;font-size:11px}
+.login-creds td:first-child{font-weight:700;color:var(--purple)}
+
+/* HEADER */
+header{background:var(--white);border-bottom:2px solid var(--border);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(90,49,216,.08)}
+.header-logo{display:flex;align-items:center;gap:10px}
+.header-logo img{height:36px;width:36px;border-radius:50%;object-fit:cover}
+.header-div{width:1px;height:24px;background:var(--border)}
+.header-title{font-family:"Nunito",sans-serif;font-size:14px;font-weight:800;color:var(--text-mid)}
+.header-right{display:flex;align-items:center;gap:8px}
+.user-chip{display:flex;align-items:center;gap:8px;background:var(--purple-light);border-radius:20px;padding:5px 12px;font-family:"Nunito",sans-serif;font-size:12px;font-weight:700;color:var(--purple-dark)}
+.user-avatar{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:white;flex-shrink:0}
+.role-badge{font-size:9px;padding:2px 6px;border-radius:10px;margin-left:2px;font-weight:800;color:white}
+.btn-logout{background:none;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:4px 12px;font-family:"Nunito",sans-serif;font-size:11px;font-weight:700;color:var(--text-light);cursor:pointer;transition:all .2s}
+.btn-logout:hover{border-color:var(--coral);color:var(--coral);background:var(--coral-light)}
+
+/* NAV TABS */
+.nav-tabs{background:var(--white);border-bottom:2px solid var(--border);padding:0 28px;position:sticky;top:60px;z-index:90;box-shadow:0 2px 8px rgba(90,49,216,.04);display:flex;overflow-x:auto}
+.nav-tab{padding:14px 18px;font-family:"Nunito",sans-serif;font-size:13px;font-weight:700;color:var(--text-light);cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-2px;transition:all .2s;white-space:nowrap;display:flex;align-items:center;gap:6px;user-select:none}
+.nav-tab:hover{color:var(--purple-mid)}
+.nav-tab.active{color:var(--purple);border-bottom-color:var(--purple)}
+.nav-tab .nbadge{background:var(--coral);color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:10px;min-width:16px;text-align:center}
+
+/* MAIN */
+.main-wrap{max-width:1100px;margin:0 auto;padding:28px 24px 80px}
+.sec-page{display:none}.sec-page.active{display:block}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#2D1270 0%,var(--purple-dark) 40%,var(--purple) 100%);color:#fff;padding:28px 32px;border-radius:var(--radius);margin-bottom:24px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;top:-50px;right:-50px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.05)}
+.hero h1{font-family:"Nunito",sans-serif;font-size:22px;font-weight:900;margin-bottom:4px}
+.hero p{font-size:13px;opacity:.8;font-weight:600}
+
+/* CARDS */
+.card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);border:1.5px solid var(--border);margin-bottom:18px}
+.card-header{padding:18px 22px 0;display:flex;align-items:center;gap:12px}
+.card-icon{width:38px;height:38px;border-radius:var(--radius-sm);background:var(--purple-light);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.card-header h2{font-family:"Nunito",sans-serif;font-size:15px;font-weight:800;color:var(--text)}
+.card-header p{font-size:11px;color:var(--text-light);font-weight:600}
+.card-body{padding:18px 22px 22px}
+
+/* FORM */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field.span-2{grid-column:span 2}
+.field.span-3{grid-column:span 3}
+.field label{font-size:11.5px;font-weight:700;color:var(--text-mid)}
+.req{color:var(--coral)}
+.opt{font-size:10px;font-weight:600;color:var(--text-light);background:var(--purple-xlight);padding:1px 6px;border-radius:10px}
+.field input,.field select,.field textarea{padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-family:inherit;outline:none;transition:border-color .2s;background:var(--white);color:var(--text)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--purple)}
+.field input.err,.field select.err{border-color:var(--coral)!important}
+.field textarea{resize:vertical;min-height:70px}
+.field-hint{font-size:11px;color:var(--text-light)}
+
+/* SEARCH SELECT */
+.search-select-wrap{position:relative}
+.search-select-wrap .dd-icon{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--text-light);pointer-events:none;font-size:13px}
+.ss-dropdown{position:fixed;background:var(--white);border:1.5px solid var(--purple);border-radius:var(--radius-sm);box-shadow:0 8px 32px rgba(90,49,216,.18);max-height:220px;overflow-y:auto;z-index:9999;display:none;min-width:200px}
+.ss-dropdown.open{display:block}
+.ss-option{padding:8px 13px;font-size:12px;cursor:pointer;font-weight:600;border-bottom:1px solid var(--purple-xlight);transition:background .15s}
+.ss-option:last-child{border-bottom:none}
+.ss-option:hover{background:var(--purple-xlight);color:var(--purple-dark)}
+.ss-hl{font-weight:800;color:var(--purple)}
+.ss-no{padding:9px 13px;font-size:12px;color:var(--text-light);font-style:italic}
+.ss-add{padding:8px 13px;font-size:12px;cursor:pointer;font-weight:700;color:var(--green);border-top:1px solid var(--border);display:flex;align-items:center;gap:6px;background:var(--green-light)}
+.ss-add:hover{background:#bbf7d0}
+
+/* DIVIDER */
+.divider{display:flex;align-items:center;gap:10px;margin:18px 0 14px}
+.divider-line{flex:1;height:1.5px;background:var(--purple-xlight)}
+.divider-label{font-family:"Nunito",sans-serif;font-size:10px;font-weight:800;color:var(--purple-mid);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:var(--radius-sm);font-family:"Nunito",sans-serif;font-size:13px;font-weight:800;cursor:pointer;border:none;transition:all .2s;white-space:nowrap}
+.btn-primary{background:var(--purple);color:#fff;box-shadow:0 4px 14px rgba(90,49,216,.28)}
+.btn-primary:hover{background:var(--purple-dark);transform:translateY(-1px)}
+.btn-secondary{background:var(--white);color:var(--purple);border:1.5px solid var(--purple)}
+.btn-secondary:hover{background:var(--purple-xlight)}
+.btn-green{background:var(--green);color:#fff;box-shadow:0 4px 12px rgba(34,197,94,.28)}
+.btn-green:hover{background:#16a34a;transform:translateY(-1px)}
+.btn-coral{background:var(--coral);color:#fff}
+.btn-coral:hover{background:#c73f27;transform:translateY(-1px)}
+.btn-gray{background:#f1f0f5;color:var(--text-mid);border:1.5px solid var(--border)}
+.btn-gray:hover{background:var(--border)}
+.btn-sm{padding:5px 12px;font-size:11.5px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+.btn-group{display:flex;gap:10px;flex-wrap:wrap}
+
+/* RADIO */
+.radio-group{display:flex;gap:8px;flex-wrap:wrap}
+.radio-opt{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);cursor:pointer;font-size:12.5px;font-weight:700;transition:all .18s;user-select:none;background:var(--purple-xlight)}
+.radio-opt:hover{border-color:var(--purple-mid)}
+.radio-opt.sel{border-color:var(--purple);background:var(--purple-light);color:var(--purple-dark)}
+.radio-opt input{display:none}
+
+/* TOGGLE */
+.toggle-group{display:flex;gap:8px}
+.toggle-btn{flex:1;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--white);padding:9px;font-family:"Nunito",sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;color:var(--text-mid)}
+.toggle-btn.yes.sel{background:var(--green-light);border-color:var(--green);color:#16A34A}
+.toggle-btn.no.sel{background:var(--coral-light);border-color:var(--coral);color:var(--coral)}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;white-space:nowrap}
+.badge-purple{background:var(--purple-light);color:var(--purple-dark)}
+.badge-green{background:var(--green-light);color:#16a34a}
+.badge-coral{background:var(--coral-light);color:var(--coral)}
+.badge-yellow{background:var(--yellow-light);color:#92400e}
+.badge-gray{background:#f1f0f5;color:var(--text-mid)}
+.badge-blue{background:var(--blue-light);color:var(--blue)}
+
+/* TABLE */
+.tbl-wrap{border-radius:var(--radius-sm);overflow:hidden;border:1.5px solid var(--border)}
+.tbl-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px;white-space:nowrap}
+th{background:var(--purple-dark);color:#fff;padding:10px 14px;text-align:left;font-family:"Nunito",sans-serif;font-weight:800;font-size:11.5px;letter-spacing:.3px}
+td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--purple-xlight)}
+
+/* ALERT */
+.alert{border-radius:var(--radius-sm);padding:12px 16px;font-size:12.5px;display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+.alert-green{background:var(--green-light);border:1px solid #86efac;color:#14532d}
+.alert-yellow{background:var(--yellow-light);border:1px solid #fde047;color:#92400e}
+.alert-coral{background:var(--coral-light);border:1px solid #fca5a5;color:#991b1b}
+.alert-purple{background:var(--purple-light);border:1px solid var(--purple-mid);color:var(--purple-dark)}
+.alert-blue{background:var(--blue-light);border:1px solid #93c5fd;color:#1e3a5f}
+.alert-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;z-index:5000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);backdrop-filter:blur(3px);padding:20px}
+.modal-bg.open{display:flex}
+.modal{background:var(--white);border-radius:var(--radius);box-shadow:0 20px 60px rgba(0,0,0,.25);width:100%;max-width:680px;max-height:90vh;overflow-y:auto;animation:mIn .25s ease}
+@keyframes mIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.modal-hdr{padding:20px 24px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--white);z-index:1}
+.modal-title{font-family:"Nunito",sans-serif;font-size:15px;font-weight:800}
+.modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--text-light);line-height:1}
+.modal-close:hover{color:var(--text)}
+.modal-body{padding:24px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;background:var(--purple-xlight);border-radius:0 0 var(--radius) var(--radius);position:sticky;bottom:0}
+
+/* UPLOAD AREA */
+.upload-zone{border:2.5px dashed var(--purple-mid);border-radius:var(--radius);padding:40px 24px;text-align:center;cursor:pointer;transition:all .2s;background:var(--purple-xlight)}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--purple);background:var(--purple-light)}
+.upload-zone-icon{font-size:40px;margin-bottom:10px}
+.upload-zone-title{font-family:"Nunito",sans-serif;font-size:15px;font-weight:800;color:var(--purple-dark);margin-bottom:4px}
+.upload-zone-sub{font-size:12px;color:var(--text-light);font-weight:600}
+.upload-zone input{display:none}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast-item{background:var(--text);color:#fff;border-radius:var(--radius-sm);padding:12px 18px;font-size:13px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.3);animation:tIn .3s ease;display:flex;align-items:center;gap:8px;pointer-events:auto;max-width:360px}
+.toast-item.ok{background:#14532d}
+.toast-item.err{background:#991b1b}
+.toast-item.wa{background:#92400e}
+@keyframes tIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes tOut{to{opacity:0;transform:translateY(20px)}}
+
+/* PROGRESS STEPS */
+.steps{display:flex;align-items:center;background:var(--white);border-radius:var(--radius);padding:16px 22px;box-shadow:var(--shadow);margin-bottom:20px;border:1.5px solid var(--border)}
+.step{display:flex;align-items:center;gap:8px;flex:1}
+.step-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"Nunito",sans-serif;font-size:12px;font-weight:900;flex-shrink:0;transition:all .3s}
+.step-num.active{background:var(--purple);color:#fff}
+.step-num.done{background:var(--green);color:#fff}
+.step-num.wait{background:var(--border);color:var(--text-light)}
+.step-lbl{font-family:"Nunito",sans-serif;font-size:11.5px;font-weight:700;line-height:1.25;color:var(--text-mid)}
+.step-sep{flex:none;width:20px;height:2px;background:var(--border)}
+
+/* KPIS */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.kpi-card{background:var(--white);border-radius:var(--radius);padding:16px 18px;border:1.5px solid var(--border);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--radius) var(--radius) 0 0}
+.kpi-card.c-purple::before{background:var(--purple)}
+.kpi-card.c-green::before{background:var(--green)}
+.kpi-card.c-coral::before{background:var(--coral)}
+.kpi-card.c-yellow::before{background:var(--yellow)}
+.kpi-card.c-blue::before{background:var(--blue)}
+.kpi-lbl{font-size:10.5px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.kpi-val{font-family:"Nunito",sans-serif;font-size:26px;font-weight:900;color:var(--text);line-height:1}
+.kpi-sub{font-size:11px;color:var(--text-light);margin-top:4px;font-weight:600}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:48px 20px;color:var(--text-light)}
+.empty-icon{font-size:44px;opacity:.4;margin-bottom:10px}
+.empty-msg{font-size:14px;font-weight:700;color:var(--text-mid);margin-bottom:4px}
+
+@media(max-width:768px){
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .field.span-2,.field.span-3{grid-column:span 1}
+  .main-wrap{padding:16px}
+  header{padding:0 16px}
+}
+</style>
+</head>
+<body>
+
+<div id="login-overlay">
+  <div class="login-card">
+    <div class="login-logo">
+      <img id="login-logo-img" alt="Petlove">
+      <div>
+        <div class="login-brand">Petlove</div>
+        <div class="login-sub">Módulo de Posições · People SG&A</div>
+      </div>
+    </div>
+    <div class="login-field">
+      <label>E-mail</label>
+      <input type="email" id="login-email" placeholder="seu@petlove.com.br" autocomplete="email">
+    </div>
+    <div class="login-field">
+      <label>Senha</label>
+      <input type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="login-error" id="login-err"></div>
+    <button class="login-btn" onclick="doLogin()">Entrar</button>
+    <div class="login-creds">
+      <strong>Credenciais de acesso (demo)</strong>
+      <table>
+        <tr><td>HROps Admin</td><td>hrops@petlove.com.br</td><td>hrops2026</td></tr>
+        <tr><td>HRBP</td><td>hrbp@petlove.com.br</td><td>hrbp2026</td></tr>
+        <tr><td>Gestor</td><td>gestor@petlove.com.br</td><td>gestor2026</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+
+<header>
+  <div class="header-logo">
+    <img id="hdr-logo" alt="PL">
+    <div class="header-div"></div>
+    <span class="header-title">Módulo de Posições · SG&A 2026</span>
+  </div>
+  <div class="header-right">
+    <div class="user-chip">
+      <div class="user-avatar" id="hdr-avatar"></div>
+      <span id="hdr-name"></span>
+      <span class="role-badge" id="hdr-role-badge"></span>
+    </div>
+    <button class="btn-logout" onclick="doLogout()">Sair</button>
+  </div>
+</header>
+
+<div class="nav-tabs" id="nav-tabs"></div>
+
+<div class="main-wrap">
+  <div id="sec-posicoes" class="sec-page"></div>
+  <div id="sec-massa" class="sec-page"></div>
+  <div id="sec-lista" class="sec-page"></div>
+  <div id="sec-usuarios" class="sec-page"></div>
+</div>
+
+</div>
+
+<!-- MODAL NOVO ESTABELECIMENTO / UO / CARGO -->
+<div class="modal-bg" id="modal-novo">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-title" id="modal-novo-title">Nova Solicitação</span>
+      <button class="modal-close" onclick="closeModal('modal-novo')">×</button>
+    </div>
+    <div class="modal-body" id="modal-novo-body"></div>
+    <div class="modal-footer" id="modal-novo-footer"></div>
+  </div>
+</div>
+
+<!-- MODAL DETALHE POSIÇÃO -->
+<div class="modal-bg" id="modal-pos">
+  <div class="modal" style="max-width:780px">
+    <div class="modal-hdr">
+      <span class="modal-title" id="modal-pos-title">Detalhe da Posição</span>
+      <button class="modal-close" onclick="closeModal('modal-pos')">×</button>
+    </div>
+    <div class="modal-body" id="modal-pos-body"></div>
+    <div class="modal-footer" id="modal-pos-footer"></div>
+  </div>
+</div>
+
+<!-- MODAL USUÁRIO -->
+<div class="modal-bg" id="modal-user">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-title" id="modal-user-title">Usuário</span>
+      <button class="modal-close" onclick="closeModal('modal-user')">×</button>
+    </div>
+    <div class="modal-body" id="modal-user-body"></div>
+    <div class="modal-footer" id="modal-user-footer"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const DATA = {
+  empresa: ["DOGHERO AGENCIA ONLINE DE SERVICOS PARA ANIMAIS DE ESTIMACAO LTDA","NEW PROVET - DIAGNOSTICOS, ESPECIALIDADES E EVENTOS VETERINARIOS LTDA.","PETLOVE SAUDE LTDA","PETLOVE TECNOLOGIA LTDA","PETSUPERMARKET COMERCIO DE PRODUTOS PARA ANIM","PROVET  EVENTOS PESQ DIAGN E ESPEC VET","PROVET SERVIÇOS DE APOIO ADMNISTRATIVO LTDA","PROVET-INSTITUTO BRASILEIRO DE DIAGNOSTICOS E ESPECIALIDADES VETERINARIAS LTDA"],
+  estabelecimento: ["DOGHERO AGENCIA ONLINE DE SERVICOS PARA ANIMAIS DE ESTIMACAO LTDA","NEW PROVET - DIAGNOSTICOS, ESPECIALIDADES E EVENTOS VETERINARIOS LTDA.","PETLOVE - FILIAL MG","PETLOVE - FILIAL PE","PETLOVE MATRIZ","PETLOVE SAUDE LTDA","PETLOVE TECNOLOGIA LTDA","PETSUPERMARKET - SAUDE / POA","PETSUPERMARKET-SAUDE /SP","PROVET  EVENTOS PESQ DIAGN E ESPEC VET","PROVET - CARINAS","PROVET SERVIÇOS DE APOIO ADMNISTRATIVO LTDA","PROVET-INDIANOPOLIS","PROVET-VILA PROGREDIOR"],
+  unidade_organizacional: ["COORD_ABASTECIMENTO - CD ITAPEVA","COORD_ALIMENTOS & HIGIENE","COORD_AQUISICAO, DELIVERY & OMNI_01","COORD_BUSINESS PARTNERS_CD","COORD_CASOS ESPECIAIS & PROVET","COORD_CATEGORIA","COORD_CONTABIL_1","COORD_CREATIVE","COORD_CRM","COORD_CRM ECOMM","COORD_CRM SAUDE","COORD_CROSS","COORD_DEMAND PLANNING","COORD_DES - SAUDE","COORD_DES - SAUDE_1","COORD_DES - SAUDE_2","COORD_DESIGN","COORD_DES_DOGHERO & VETSMART_1","COORD_DES_DOGHERO & VETSMART_2","COORD_EFICIENCIA","COORD_ENGENHARIA DE DADOS","COORD_EQUIPE_ECOMM & CROSS","COORD_ESG","COORD_EXPANSAO & DOGHERO MARKETPLACE","COORD_EXPERIENCIA_2","COORD_EXPERIENCIA_3","COORD_FIDELIDADE, EXPERIENCIA & CROSS-SELL","COORD_FISCAL_1","COORD_FP&A_1","COORD_FP&A_2","COORD_FRANQUIAS_1","COORD_GESTAO DE PEDIDOS","COORD_INOVACAO","COORD_INSIDE SALES SP - ÁREA 2","COORD_INSTOCK MGMT","COORD_LOGISTICA - CD ITAPEVA","COORD_LOJA OPERACAO_2","COORD_LOJA OPERACAO_3","COORD_LOJA OPERACAO_4","COORD_MARCAS EXCLUSIVAS","COORD_MARKETING ANALYTICS","COORD_MINIHUB BELEM","COORD_MKT_2","COORD_MKT_E-COMMERCE","COORD_NOVOS NEGOCIOS","COORD_OMNI","COORD_OP PROVET","COORD_OPE - CADASTRO","COORD_OPE - LABORATORIO","COORD_OPE DADOS","COORD_OPE PROVET","COORD_PARCERIAS & ERP","COORD_PERFORMANCE","COORD_PERFORMANCE ECOMM","COORD_PERFORMANCE SAUDE","COORD_PETLOG_3","COORD_PETLOG_4","COORD_PETLOG_5","COORD_PETLOG_6","COORD_PLANEJAMENTO OPS_2","COORD_PLANEJAMENTO OPS_3","COORD_PRICING","COORD_PRODUTO & INOVACAO","COORD_PROJETOS","COORD_PROVET - LABORATORIO_1","COORD_PROVET - LABORATORIO_2","COORD_PROVET - LABORATORIO_4","COORD_PX - APOIO","COORD_PX - SAUDE","COORD_PX - TI","COORD_PX_PLANEJAMENTO","COORD_SAP","COORD_SRE_2","COORD_TALENT MANAGEMENT","COORD_TESOURARIA_1","DIREXEC_COMERCIAL, LOJAS FISICAS & FRANQUIAS","DIREXEC_DIGITAL_VIRGILIO","DIREXEC_ECOMMERCE","DIREXEC_FINANCE & JURIDICO","DIREXEC_FINTECH","DIREXEC_MARKETING & MARCAS EXCLUSIVAS","DIREXEC_PEOPLE, COMUNICACAO & ESG","DIREXEC_SAUDE, SERVICOS, B2B & CLINICAS","DIR_COMERCIAL & TRADE","DIR_COMERCIAL B2B SAUDE","DIR_DADOS","DIR_DESENVOLVIMENTO","DIR_E-COMMERCE, OPERACOES & PX","DIR_FINTECH","DIR_MIGRAÇÃO","DIR_PROVET","DIR_SAUDE","DIR_SAUDE, SERVICOS, B2B & CLINICAS","DIR_SAUDE, SERVICOS, B2B & CLINICAS_2","EQUIPE - PX apoio","EQUIPE_ABASTECIMENTO - CD ITAPEVA","EQUIPE_ABASTECIMENTO - CD ITAPEVA_1","EQUIPE_ABASTECIMENTO - CD ITAPEVA_2","EQUIPE_ABASTECIMENTO - CD ITAPEVA_3","EQUIPE_AIRI-SP","EQUIPE_AIRI-SP_1","EQUIPE_ALIMENTOS & HIGIENE","EQUIPE_AQUISICAO, DELIVERY & OMNI","EQUIPE_AQUISICAO, DELIVERY & OMNI_01","EQUIPE_AQUISICAO, DELIVERY & OMNI_1","EQUIPE_ARQUITETURA, EFICIENCIA & CORPORATE","EQUIPE_ATD_CASOS ESPECIAIS","EQUIPE_ATENDIMENTO_PROVET","EQUIPE_ATENDIMENTO_PROVET_02","EQUIPE_AUDIOVISUAL","EQUIPE_AUDITORIA","EQUIPE_BRANDING","EQUIPE_BRAZ LEME-SP","EQUIPE_BUSINESS INTELLIGENCE","EQUIPE_BUSINESS INTELLIGENCE_1","EQUIPE_BUSINESS PARTNERS","EQUIPE_BUSINESS PARTNERS_CD","EQUIPE_CAMPANHAS","EQUIPE_CAMPO BELO-SP","EQUIPE_CATEGORIA A&B","EQUIPE_CATEGORIA ALIMENTOS-1","EQUIPE_CATEGORIA H&B","EQUIPE_CATEGORIA MEDICINA","EQUIPE_CIDADE JARDIM-SP","EQUIPE_CIDADE JARDIM-SP_1","EQUIPE_COMERCIAL & TRADE","EQUIPE_COMERCIAL B2B SAUDE","EQUIPE_COMERCIAL PROVET","EQUIPE_COMPRAS","EQUIPE_COMPRAS_dirHEAD","EQUIPE_COMUNICACAO","EQUIPE_CONTABIL","EQUIPE_CONTABIL_1","EQUIPE_CREATIVE","EQUIPE_CREATIVE ECOMM","EQUIPE_CRM","EQUIPE_CRM ECOMM","EQUIPE_CRM SAUDE","EQUIPE_CROSS","EQUIPE_CX - QUALIDADE","EQUIPE_CX_1","EQUIPE_CX_11","EQUIPE_CX_2","EQUIPE_CX_3","EQUIPE_CX_4","EQUIPE_CX_5","EQUIPE_CX_6","EQUIPE_CX_7","EQUIPE_CX_8","EQUIPE_CX_9","EQUIPE_DADOS - ECOMM","EQUIPE_DADOS - ECOMM & MARKETING","EQUIPE_DES - SAUDE_1","EQUIPE_DES - SAUDE_2","EQUIPE_DES - SAUDE_3","EQUIPE_DES - SAUDE_4","EQUIPE_DES -PROJETOS","EQUIPE_DESENVOLVIMENTO - SAUDE","EQUIPE_DESIGN","EQUIPE_DESIGN - B2B2, E-COMMERCE, SAUDE & SERVICOS","EQUIPE_DESIGN MKT","EQUIPE_DES_DOGHERO & VETSMART","EQUIPE_DES_DOGHERO & VETSMART_1","EQUIPE_DES_DOGHERO & VETSMART_2","EQUIPE_DIGITAL - SAUDE","EQUIPE_DOGHERO MARKETPLACE","EQUIPE_ECOMM & CROSS","EQUIPE_ECOMM & CROSS_1","EQUIPE_EFICIENCIA","EQUIPE_ENGENHARIA DE DADOS","EQUIPE_ENGENHARIA DE DADOS_1","EQUIPE_ESG","EQUIPE_ESP_FIDELIDADE, EXPERIENCIA & CROSS-SELL","EQUIPE_EXC OPS","EQUIPE_EXPANSAO","EQUIPE_EXPANSAO & DOGHERO MARKETPLACE","EQUIPE_EXPEDICAO - CD ITAPEVA","EQUIPE_EXPERIENCIA_2","EQUIPE_EXPERIENCIA_3","EQUIPE_FACILITIES - CD ITAPEVA","EQUIPE_FACILITIES MATRIZ","EQUIPE_FID., EXP. & CROSS-SELL","EQUIPE_FIDELIDADE, EXPERIENCIA & CROSS-SELL","EQUIPE_FISCAL & TRIBUTARIO","EQUIPE_FISCAL_1","EQUIPE_FISCAL_2","EQUIPE_FP&A","EQUIPE_FP&A_1","EQUIPE_FRANQUIAS","EQUIPE_FRANQUIAS_DirHea","EQUIPE_GESTAO CLINICAS","EQUIPE_GESTAO CLINICAS_2","EQUIPE_GESTAO CLINICAS_3","EQUIPE_HEMATOLOGIA PROVET","EQUIPE_HROPS","EQUIPE_IMUNOLOGIA PROVET","EQUIPE_INSIDE SALES","EQUIPE_INSIDE SALES POA - ÁREA 2","EQUIPE_INSIDE SALES POA - ÁREA 3","EQUIPE_INSIDE SALES SP","EQUIPE_INSIDE SALES SP - ÁREA 1","EQUIPE_INSIDE SALES SP - ÁREA 2","EQUIPE_INSIDE SALES SP - ÁREA 3","EQUIPE_INSIDE SALES SP - ÁREA 4","EQUIPE_INSTOCK MGMT","EQUIPE_INSTOCK MGMT - CADASTRO","EQUIPE_INSTOCK MGMT - PLANEJAMENTO","EQUIPE_INTELIGENCIA ARTIFICIAL","EQUIPE_IS & RETENCAO","EQUIPE_IS_SAUDE","EQUIPE_JURIDICO","EQUIPE_JURITI-SP","EQUIPE_LOG - CD ITAPEVA_1","EQUIPE_LOG - CD ITAPEVA_10","EQUIPE_LOG - CD ITAPEVA_11","EQUIPE_LOG - CD ITAPEVA_12","EQUIPE_LOG - CD ITAPEVA_13","EQUIPE_LOG - CD ITAPEVA_2","EQUIPE_LOG - CD ITAPEVA_3","EQUIPE_LOG - CD ITAPEVA_4","EQUIPE_LOG - CD ITAPEVA_5","EQUIPE_LOG - CD ITAPEVA_6","EQUIPE_LOG - CD ITAPEVA_7","EQUIPE_LOG - CD ITAPEVA_8","EQUIPE_LOG - CD ITA_1","EQUIPE_LOG - CD ITA_2","EQUIPE_LOG - MATRIZ","EQUIPE_LOGISTICA - CD PERNAMBUCO_1","EQUIPE_LOGISTICA - CD PERNAMBUCO_3","EQUIPE_LOGISTICA - CD PERNAMBUCO_4","EQUIPE_LOGISTICA - CD PERNAMBUCO_5","EQUIPE_LOGISTICA - MINIHUB RJ","EQUIPE_LOJA OPERACAO","EQUIPE_LOJA OPERACAO_2","EQUIPE_M&A","EQUIPE_MANUTENCAO AUT","EQUIPE_MARCAS EXCLUSIVAS","EQUIPE_MARKETING ANALYTICS","EQUIPE_ME_QUALIDADE","EQUIPE_MINIHUB BELEM","EQUIPE_MKT_E-COMMERCE","EQUIPE_NOVOS NEGOCIOS","EQUIPE_OMNI","EQUIPE_OPE - CADASTRO","EQUIPE_OPE - CD ITAPEVA 3","EQUIPE_OPE - HUB BELEM_03","EQUIPE_OPE - LABORATORIO","EQUIPE_OPE DADOS","EQUIPE_OPERACOES - CD ITAPEVA","EQUIPE_OPERACOES DE TECNOLOGIA","EQUIPE_OPERACOES DE TECNOLOGIA_1","EQUIPE_OPERACOES SAUDE","EQUIPE_OPS - FISCAL","EQUIPE_OPS - MATRIZ","EQUIPE_OPS - MATRIZ_1","EQUIPE_OPS - MATRIZ_3","EQUIPE_ORIENTACAO VETERINARIA","EQUIPE_OSCAR FREIRE-SP","EQUIPE_OUTRAS CATEGORIAS","EQUIPE_PARCERIAS & ERP","EQUIPE_PCR PROVET","EQUIPE_PEOPLE COSTS","EQUIPE_PERDIZES","EQUIPE_PERDIZES_1","EQUIPE_PERFORMANCE","EQUIPE_PERFORMANCE ECOMM","EQUIPE_PERFORMANCE SAUDE","EQUIPE_PETLOG","EQUIPE_PETLOG_1","EQUIPE_PETLOG_2 diretos","EQUIPE_PETLOG_3","EQUIPE_PETLOG_4","EQUIPE_PETLOG_5_diretoscoord","EQUIPE_PETLOG_6","EQUIPE_PETLOG_7","EQUIPE_PETLOG_8","EQUIPE_PLANEJAMENTO LOJAS","EQUIPE_PLANEJAMENTO OPERACAO","EQUIPE_PLANEJAMENTO OPS","EQUIPE_PLANEJAMENTO OPS_3","EQUIPE_PORTUGAL-SP","EQUIPE_PRICING","EQUIPE_PRODUTO & INOVACAO","EQUIPE_PRODUTOS DE SAUDE","EQUIPE_PROJETOS","EQUIPE_PROVET - ADM","EQUIPE_PROVET - AUDITORIA","EQUIPE_PROVET - AUX, CLINICA E IMAGEM","EQUIPE_PROVET - CAT","EQUIPE_PROVET - COMERCIAL","EQUIPE_PROVET - LABORATORIO","EQUIPE_PROVET - LABORATORIO_1","EQUIPE_PROVET - LABORATORIO_2","EQUIPE_PROVET - LABORATORIO_3","EQUIPE_PROVET - LOGISTICA","EQUIPE_PROVET - MORUMBI","EQUIPE_PROVET - RECEPCAO","EQUIPE_PROVET - TECNICO AUX CLINICA E IMAGEM","EQUIPE_PX - APOIO","EQUIPE_PX - SAUDE_2","EQUIPE_PX - TI","EQUIPE_PX_PLANEJAMENTO","EQUIPE_PX_PLANEJAMENTO dir","EQUIPE_PX_WFM","EQUIPE_QUALIDADE","EQUIPE_REV MGMT","EQUIPE_SANTOS-SP","EQUIPE_SANTOS-SP_2","EQUIPE_SAP","EQUIPE_SAUDE - AUDITORIA, CONTAS MEDICAS & REEMBOLSO","EQUIPE_SAUDE - AUDITORIA, CONTAS MEDICAS & REEMBOLSO_1","EQUIPE_SAUDE - PRICING & FP&A","EQUIPE_SAUDE - RELACIONAMENTO","EQUIPE_SDR","EQUIPE_SEPARACAO","EQUIPE_SEPARACAO - CD ITAPEVA","EQUIPE_SEPARACAO_1","EQUIPE_SEPARACAO_2","EQUIPE_SOCRATES-SP","EQUIPE_SRE","EQUIPE_SRE_2","EQUIPE_TALENT ACQUISITION","EQUIPE_TALENT MANAGEMENT","EQUIPE_TALENT MANAGEMENT & ESG","EQUIPE_TESOURARIA","EQUIPE_TESOURARIA_1","EQUIPE_TESOURARIA_2","EQUIPE_TOTAL REWARDS","EQUIPE_TRADE_2","EQUIPE_TRANSPORTES - CD_2","EQUIPE_TRANSPORTES - SP","EQUIPE_TREINAMENTO IS","EQUIPE_TUTOIA-SP","EQUIPE_VETUS","EQUIPE_WAVE_1","EQUIPE_WAVE_2","EQUIPE_WAVE_dir","ESPECIALISTA_FIDELIDADE, EXPERIENCIA & CROSS-SELL","ESPECIALISTA_OPE PROVET","ESP_BUSINESS INTELLIGENCE","GERENTE_OPERACOES DE TECNOLOGIA","GER_AQUISICAO, DELIVERY & OMNI","GER_BUSINESS INTELLIGENCE","GER_BUSINESS PARTNERS","GER_CATEGORIA A&B","GER_CATEGORIA ALIMENTOS-1","GER_CATEGORIA H&B","GER_CATEGORIA MEDICINA","GER_COMERCIAL PROVET","GER_COMUNICACAO","GER_CRM","GER_CUSTOMER SERVICE","GER_DADOS - ECOMM","GER_DES - PROJETOS","GER_DESENVOLVIMENTO - SAUDE","GER_DES_DOGHERO & VETSMART","GER_ECOMM, SERVICOS, B2B, LOJAS & N2","GER_ENGENHARIA DE DADOS","GER_EXC OPS","GER_EXPANSAO","GER_FIDELIDADE, EXPERIENCIA & CROSS-SELL","GER_FP&A","GER_GESTAO VETERINARIA CLINICAS","GER_INSIDE SALES","GER_INSTOCK MGMT","GER_LOJA OPERACAO","GER_MARKETING & BRANDING","GER_NOVOS NEGOCIOS SAUDE","GER_OPE - LABORATORIO","GER_OPE FRANQUIAS","GER_OPERACOES - CD PERNAMBUCO","GER_OPERACOES SAUDE","GER_PARCERIAS & DOGHERO","GER_PETLOG_2","GER_PETLOG_3","GER_PETLOG_4","GER_PLANEJAMENTO LOJAS","GER_PLANEJAMENTO OPERACAO","GER_PLANEJAMENTO OPS","GER_PLANN E INSIGHTS","GER_PROVET","GER_PROVET - ADM","GER_PROVET - ATEND. DOM","GER_PROVET - B2C","GER_PROVET - COMERCIAL","GER_PROVET - LABORATORIO","GER_PROVET - T.I","GER_PX - APOIO","GER_SAUDE - AUDITORIA, CONTAS MEDICAS & REEMBOLSO","GER_SAUDE - PRICING & FP&A","GER_SRE","GER_TALENT ACQUISITION","GER_TALENT MANAGEMENT & ESG","GER_TRADE LOJAS","HEAD_ARQUITETURA, EFICIENCIA & CORPORATE","HEAD_COMERCIAL & TRADE_2","HEAD_COMPRAS","HEAD_CONTABIL","HEAD_DADOS - ECOMM & MARKETING","HEAD_DESENVOLVIMENTO_2","HEAD_DESIGN - B2B2, E-COMMERCE, SAUDE & SERVICOS","HEAD_DIGITAL - SAUDE","HEAD_ECOMM & CROSS","HEAD_EXPANSAO E INFRA","HEAD_FISCAL & TRIBUTARIO","HEAD_FRANQUIAS","HEAD_HROPS, TOTAL REWARDS & ANALYTICS_GRAZIELE","HEAD_INTELIGENCIA ARTIFICIAL","HEAD_M&A","HEAD_MARKETING & VENDAS","HEAD_MARKETPLACE","HEAD_OPERACOES - CD ITAPEVA","HEAD_OPERACOES - TRANSPORTES","HEAD_OPERACOES DE TECNOLOGIA","HEAD_PERFORMANCE","HEAD_PERFORMANCE_1","HEAD_PRODUTO & INOVACAO","HEAD_PX","HEAD_REV MGMT","HEAD_REVENUE & GROWTH","HEAD_SAUDE - RELACIONAMENTO","HEAD_SUPPLY CHAIN MGMT","HEAD_TESOURARIA","LIDER_JURITI-SP","LIDER_MINIHUB BELEM","LID_ABASTECIMENTO - CD ITAPEVA_1","LID_ABASTECIMENTO - CD ITAPEVA_2","LID_ABASTECIMENTO - CD ITAPEVA_3","LID_ABASTECIMENTO - CD ITAPEVA_5","LID_EXPERIENCIA_3","LID_LOG - CD ITAPEVA_1","LID_LOG - CD ITAPEVA_11","LID_LOG - CD ITAPEVA_13","LID_LOG - CD ITAPEVA_14","LID_LOG - CD ITAPEVA_15","LID_LOG - CD ITAPEVA_2","LID_LOG - CD ITAPEVA_3","LID_LOG - CD ITAPEVA_4","LID_LOG - CD ITAPEVA_5","LID_LOG - CD ITAPEVA_6","LID_LOG - CD ITAPEVA_8","LID_LOG - CD ITA_1","LID_LOGISTICA - CD PERNAMBUCO_1","LID_LOGISTICA - CD PERNAMBUCO_3","LID_LOGISTICA - CD PERNAMBUCO_4","LID_LOGISTICA - CD PERNAMBUCO_5","LID_LOGISTICA - MINIHUB RJ","LID_MANUTENCAO AUT","LID_OPS - FISCAL","LID_OPS - MATRIZ_1","LID_OPS - MATRIZ_2","LID_PROVET - LABORATORIO_1","LID_SEPARACAO - CD ITAPEVA","LID_SEPARACAO_1","LID_SEPARACAO_2","LID_WAVE_1","LID_WAVE_2","MIGRAÇÃO","PEOPLE OPS","PRES_PRESIDENCIA","People Tech","SUP - PX apoio","SUP_ABASTECIMENTO - CD ITAPEVA","SUP_ATD_CASOS ESPECIAIS","SUP_ATENDIMENTO_PROVET","SUP_ATENDIMENTO_PROVET_02","SUP_AUDIOVISUAL","SUP_AUDITORIA","SUP_BRANDING","SUP_BRAZ LEME-SP","SUP_CIDADE JARDIM-SP","SUP_CREATIVE ECOMM","SUP_CX - QUALIDADE","SUP_CX_1","SUP_CX_11","SUP_CX_2","SUP_CX_3","SUP_CX_4","SUP_CX_5","SUP_CX_6","SUP_CX_7","SUP_CX_8","SUP_CX_9","SUP_DESIGN MKT","SUP_DOGHERO MARKETPLACE","SUP_EXPANSAO","SUP_FACILITIES","SUP_FACILITIES - CD ITAPEVA","SUP_FISCAL & TRIBUTARIO","SUP_GESTAO CLINICAS","SUP_GESTAO CLINICAS_2","SUP_GESTAO CLINICAS_3","SUP_INSIDE SALES POA - ÁREA 2","SUP_INSIDE SALES POA - ÁREA 3","SUP_INSIDE SALES SP","SUP_INSIDE SALES SP - ÁREA 1","SUP_INSIDE SALES SP - ÁREA 5","SUP_INSTOCK MGMT - CADASTRO","SUP_INSTOCK MGMT - PLANEJAMENTO","SUP_IS & RETENCAO","SUP_IS_SAUDE","SUP_JURITI-SP","SUP_LOGISTICA - CD ITAPEVA","SUP_LOGISTICA - CD PERNAMBUCO_2","SUP_MANUTENCAO","SUP_ME_PX","SUP_ME_QUALIDADE","SUP_OPERACOES - CD ITAPEVA","SUP_OSCAR FREIRE-SP","SUP_PERDIZES","SUP_PERDIZES_1","SUP_PETLOG_6","SUP_PRODUTOS DE SAUDE","SUP_PROVET -  ATENDIMENTO 2","SUP_PROVET -  ATENDIMENTO 3","SUP_PROVET - CAT","SUP_PROVET - COMERCIAL","SUP_PROVET - LABORATORIO_2","SUP_PROVET - LABORATORIO_3","SUP_PROVET - LOGISTICA","SUP_PROVET - MORUMBI","SUP_PROVET - T.I.","SUP_PROVET - TEC LABORATORIO 2","SUP_PX - SAUDE","SUP_PX_PLANEJAMENTO","SUP_PX_WFM","SUP_SANTOS-SP","SUP_SANTOS-SP_1","SUP_SANTOS-SP_2","SUP_SAUDE - AUDITORIA, CONTAS MEDICAS & REEMBOLSO","SUP_SDR","SUP_SEPARACAO","SUP_TESOURARIA_2","SUP_TRADE LOJAS_2","SUP_TRANSPORTES - CD_2","SUP_TREINAMENTO IS","SUP_WAVE","TOTAL REWARDS"],
+  cargo: ["ADVOGADO PL","ADVOGADO SR","AGENTE DE ATENDIMENTO","ANALISTA ADMINISTRATIVO JR","ANALISTA BACKOFFICE JR","ANALISTA BACKOFFICE PL","ANALISTA COMERCIAL JR","ANALISTA COMERCIAL PL","ANALISTA COMERCIAL SR","ANALISTA CONTABIL PL","ANALISTA CONTABIL SENIOR","ANALISTA CONTABIL SR","ANALISTA CS JR","ANALISTA CX JR","ANALISTA CX SR","ANALISTA DE ATENDIMENTO","ANALISTA DE ATENDIMENTO PL","ANALISTA DE ATENDIMENTO SR","ANALISTA DE AUDITORIA JR","ANALISTA DE BI JR","ANALISTA DE BI PL","ANALISTA DE BI SR","ANALISTA DE CADASTRO JR","ANALISTA DE CADASTRO PL","ANALISTA DE CASOS ESPECIAIS","ANALISTA DE CHATBOT","ANALISTA DE COM E APRENDIZAGEM","ANALISTA DE COMPRAS JR","ANALISTA DE COMPRAS PL","ANALISTA DE COMPRAS SR","ANALISTA DE CONTAS MÉDICAS JR","ANALISTA DE CONTAS MÉDICAS PL","ANALISTA DE CONTROL DESK JR","ANALISTA DE CONTROL DESK PL","ANALISTA DE CONTROLES INTERNOS SENIOR","ANALISTA DE DADOS JR","ANALISTA DE DADOS PL","ANALISTA DE DADOS PX SR","ANALISTA DE DADOS SR","ANALISTA DE DESIGN JR","ANALISTA DE ENCANTAMENTO JR","ANALISTA DE ENCANTAMENTO PL","ANALISTA DE ESG PL","ANALISTA DE EXC OPERACIONAL SR","ANALISTA DE FACILITIES","ANALISTA DE FACILITIES JR","ANALISTA DE FRANQUIAS SR","ANALISTA DE FRAUDE PL","ANALISTA DE FRAUDE SR","ANALISTA DE GROWTH PL","ANALISTA DE INOVACAO JR","ANALISTA DE INOVACAO SR","ANALISTA DE INTELIGENCIA COMERCIAL","ANALISTA DE LABORATÓRIO I","ANALISTA DE LEGALIZACAO PL","ANALISTA DE LOGISTICA JR","ANALISTA DE LOGISTICA SR","ANALISTA DE M&A PL","ANALISTA DE MANUTENÇÃO JR","ANALISTA DE MARKETING JR","ANALISTA DE MARKETING PL","ANALISTA DE MARKETING SR","ANALISTA DE MARKETPLACE JR","ANALISTA DE MIDIA SR","ANALISTA DE NEGOCIOS SR","ANALISTA DE OPERACOES JR","ANALISTA DE OPERACOES PL","ANALISTA DE OPERACOES SR","ANALISTA DE PARCERIAS PL","ANALISTA DE PERFORMANCE JR","ANALISTA DE PLANEJAMENTO JR","ANALISTA DE PLANEJAMENTO PL","ANALISTA DE PLANEJAMENTO SR","ANALISTA DE PMO PL","ANALISTA DE PRICING JR","ANALISTA DE PRICING PL","ANALISTA DE PRICING SR","ANALISTA DE PROCESSOS JR","ANALISTA DE PROCESSOS PL","ANALISTA DE PROCESSOS SR","ANALISTA DE PRODUTOS PL","ANALISTA DE PROJETOS JR","ANALISTA DE PROJETOS PL","ANALISTA DE PROJETOS SR","ANALISTA DE QUALIDADE JR","ANALISTA DE QUALIDADE PL","ANALISTA DE QUALIDADE SR","ANALISTA DE REEMBOLSO JR","ANALISTA DE RELACIONAMENTO JR","ANALISTA DE RELACIONAMENTO PL","ANALISTA DE RETENCAO","ANALISTA DE RH JR","ANALISTA DE RH PL","ANALISTA DE RH SR","ANALISTA DE SDR JR","ANALISTA DE SISTEMAS (PX) SR","ANALISTA DE SISTEMAS PL","ANALISTA DE SUPORTE JR","ANALISTA DE SUPORTE PL","ANALISTA DE SUPORTE SR","ANALISTA DE SUPPLY CHAIN JR","ANALISTA DE SUPPLY CHAIN PL","ANALISTA DE SUPPLY CHAIN SR","ANALISTA DE TI JR","ANALISTA DE TI PL","ANALISTA DE TI SR","ANALISTA DE TRANSPORTES JR","ANALISTA DE TRANSPORTES PL","ANALISTA DE TRANSPORTES SR","ANALISTA DE TREINAMENTO JR","ANALISTA DE UX JR","ANALISTA DE UX PL","ANALISTA DE UX SR","ANALISTA DE WFM PL","ANALISTA DE WMS JR","ANALISTA DE ZENDESK","ANALISTA ESPECIALISTA VET","ANALISTA FINANCEIRO JR","ANALISTA FINANCEIRO PL","ANALISTA FINANCEIRO SR","ANALISTA GEST CATEGORIA PL","ANALISTA JR","ANALISTA KEY ACCOUNT SR","ANALISTA PRODUCT DESIGNER JR","ANALISTA PRODUCT DESIGNER PL","ANALISTA PRODUCT DESIGNER SR","ANALISTA REVENUE MGMT JR","ANALISTA REVENUE MGMT PL","ANALISTA TECNICO AUDITORIA JR","ANALISTA TECNICO AUDITORIA PL","ANALISTA VET JR","ANALISTA VET PL","ANALISTA VET SR","APOIADOR","APRENDIZ","APRENDIZ ADMINISTRATIVO","ARQUITETO DE SOLUCOES","ARQUITETO SOFTWARE","ASSISTENTE  CONSULTOR DE RELACIONAMENTO","ASSISTENTE ADMINISTRATIVO","ASSISTENTE COMERCIAL","ASSISTENTE DE CLINICA VETERINARIA","ASSISTENTE DE CONVENIOS","ASSISTENTE DE DEPARTAMENTO PESSOAL PLENO","ASSISTENTE DE ENGENHARIA LOGISTICA","ASSISTENTE DE FACILITIES","ASSISTENTE DE LABORATORIO","ASSISTENTE DE LABORATÓRIO","ASSISTENTE DE LOGISTICA","ASSISTENTE DE MANUTENCAO","ASSISTENTE DE OPERAÇÔES","ASSISTENTE DE RH","ASSISTENTE DE SDR","ASSISTENTE DE TRANSPORTES","ASSISTENTE QUALIDADE","ASSISTENTE SUPPLY CHAIN","ATENDENTE","ATENDENTE DE FARMACIA","AUDITOR (A) DE ATENDIMENTOS B2B","AUTONOMO","AUXILIAR ADMINISTRATIVO","AUXILIAR CLINICA VETERINARIA","AUXILIAR DE ALMOXARIFADO","AUXILIAR DE ALMOXARIFADO I","AUXILIAR DE ALMOXARIFADO II","AUXILIAR DE ALMOXARIFADO III","AUXILIAR DE ALMOXARIFADO IV","AUXILIAR DE ATENDIMENTO","AUXILIAR DE CLINICA VETERINARIA","AUXILIAR DE CLINICA VETERINÁRIA","AUXILIAR DE CONSULTOR DE RELACIONAMENTO","AUXILIAR DE DEPARTAMENTO PESSOAL","AUXILIAR DE EXPEDICAO","AUXILIAR DE LABORATÓRIO","AUXILIAR DE LIMPEZA","AUXILIAR DE LOGISTICA","AUXILIAR DE MANUTENCAO","AUXILIAR DE MARKETING","AUXILIAR DE QUALIDADE","AUXILIAR DE SUPERVISAO","AUXILIAR DE TRANSPORTE","AUXILIAR DE TRIAGEM LABORATORIAL","AUXILIAR LOGISTICA","AUXILIAR LOGISTICO I","AUXILIAR LOGISTICO II","AUXILIAR LOGISTICO III","AUXILIAR LOGISTICO IV","AUXILIAR OPERACIONAL","AUXILIAR VETERINARIO","BANHISTA","BANHISTA E TOSADOR","BIOMEDICO(A)","BOMBEIRO CIVIL","CFO","CHIEF OF STAFF","CONSULTOR DE CONVENIOS SR","CONSULTOR DE RELACIONAMENTO PL","CONSULTOR DE RELACIONAMENTO PROVET","CONSULTOR ORIENTACAO VET JR","CONSULTOR ORIENTACAO VET PL","CONSULTOR TECNICO ORIENTACAO VETERI","COORDENADOR (A) COMERCIAL","COORDENADOR (A) DE CONVENIOS","COORDENADOR (A) DE LABORATORIO","COORDENADOR AREAS MEDICAS","COORDENADOR COMERCIAL","COORDENADOR DE CADASTRO","COORDENADOR DE COMPRAS","COORDENADOR DE CUSTOMER EXPERIENCE","COORDENADOR DE DADOS","COORDENADOR DE E-COMMERCE","COORDENADOR DE FACILITIES","COORDENADOR DE INOVACAO","COORDENADOR DE LOGISTICA","COORDENADOR DE MARKETING","COORDENADOR DE NOVOS NEGOCIOS","COORDENADOR DE OPERACOES","COORDENADOR DE PERFORMANCE","COORDENADOR DE PLANEJAMENTO","COORDENADOR DE PRICING","COORDENADOR DE PROCESSOS","COORDENADOR DE PRODUTO","COORDENADOR DE PROJETOS","COORDENADOR DE QUALIDADE","COORDENADOR DE RELAC E EXPANSAO","COORDENADOR DE SUPORTE","COORDENADOR DE SUPPLY CHAIN","COORDENADOR DE TI","COORDENADOR DE TRANSPORTES","COORDENADOR FINANCEIRO","COORDENADOR JUNIOR","COORDENADOR MEDICO VETERINARIO","COORDENADOR ZENDESK","COORDENADOR(A) CONTABIL","COORDENADOR(A) DE ATENDIMENTO","COORDENADOR(A) DE ATENDIMENTO AO CLIENTE","COORDENADOR(A) DE CATEGORIA","COORDENADOR(A) DE ESG","COORDENADOR(A) DE LABORATÓRIO","COORDENADOR(A) DE MARKETING","COORDENADOR(A) DE UNIDADE","COORDENADOR(A) FINANCEIRO","COORDENADOR(A) RH","Cargo Mensalista","DESENVOLVEDOR JR","DESENVOLVEDOR PL","DESENVOLVEDOR SR","DIRETOR","DIRETOR COMERCIAL","DIRETOR COMERCIAL B2B","DIRETOR DE DATA","DIRETOR DE FP&A","DIRETOR DE MARCAS EXCLUSIVAS","DIRETOR DE MARKETING","DIRETOR DE NOVOS NEGOCIOS","DIRETOR DE OPERACOES","DIRETOR DE PESSOAS","DIRETOR DE PESSOAS E SUPPLY","DIRETOR DE RH","DIRETOR DE TECNOLOGIA","DIRETOR OMNICHANNEL","DIRETOR PRESIDENTE","DIRETOR(A) ADMINISTRATIVO","DIRETOR(A) FINTECH","DIRETOR(A) JURIDICO","EDITOR DE VIDEO","ENCARREGADO DE LOGISTICA","ENGENHEIRO DE DADOS JR","ENGENHEIRO DE DADOS PL","ENGENHEIRO DE DADOS SR","ENGENHEIRO DE SOFTWARE PL","ENGENHEIRO DE SOFTWARE SR","ESPECIALISTA COMERCIAL","ESPECIALISTA COMPRAS","ESPECIALISTA DE CX","ESPECIALISTA DE DADOS","ESPECIALISTA DE EXC OPE","ESPECIALISTA DE EXPANSAO","ESPECIALISTA DE FINANCAS","ESPECIALISTA DE MARKETING","ESPECIALISTA DE NEGÓCIOS","ESPECIALISTA DE OPERAÇÕES","ESPECIALISTA DE PLANEJAMENTO","ESPECIALISTA DE PROJETOS","ESPECIALISTA DE RH","ESPECIALISTA DE TI","ESPECIALISTA DE TRANSPORTES","ESPECIALISTA DE WMS","ESPECIALISTA EM AUDITORIA","ESPECIALISTA ENG DADOS","ESPECIALISTA JURIDICO","ESPECIALISTA P&D","ESPECIALISTA QUIMICO","ESPECIALISTA SRE","ESPECIALISTA ZENDESK","ESTAGIARIO(A)","ESTOQUISTA","FARMACEUTICO RESP TECNICO","GERENTE","GERENTE AREAS MEDICAS","GERENTE ATENDIMENTO DOMICILIAR","GERENTE B2C","GERENTE COMERCIAL","GERENTE DE ATENDIMENTO","GERENTE DE CAMPANHAS","GERENTE DE CATEGORIA","GERENTE DE CONTABILIDADE","GERENTE DE CUSTOMER SERVICE","GERENTE DE DADOS","GERENTE DE EXPANSAO","GERENTE DE FP&A","GERENTE DE IMAGEM","GERENTE DE LABORATORIO","GERENTE DE LOGISTICA","GERENTE DE LOJA","GERENTE DE LOSS PREVENTION","GERENTE DE MARKETING","GERENTE DE NEGOCIOS","GERENTE DE NOVOS NEGOCIOS","GERENTE DE OPERACOES","GERENTE DE OPERAÇÕES DE LOJA","GERENTE DE PLANEJAMENTO","GERENTE DE PRODUTO","GERENTE DE PROJETOS","GERENTE DE QUALIDADE","GERENTE DE RH","GERENTE DE SUPPLY CHAIN","GERENTE DE T.I","GERENTE DE TI","GERENTE DE TRANSPORTE","GERENTE EXC OPERACIONAL","GERENTE FINANCEIRO","GERENTE JURIDICO","GERENTE OPE DE FRANQUIAS","GERENTE OPE. DE LABORATORIO","GESTOR ATEND AO CLIENTE","HEAD COMERCIAL","HEAD CONTABIL","HEAD CX","HEAD DE ATENDIMENTO","HEAD DE COMPRAS","HEAD DE DADOS","HEAD DE DESENVOLVIMENTO","HEAD DE FRANQUIAS","HEAD DE INVENTORY MANAGEMENT","HEAD DE MARKETING E VENDAS","HEAD DE OPERACOES","HEAD DE PERFORMANCE","HEAD DE PRODUTO","HEAD DE PRODUTO E INOVACAO","HEAD DE RH","HEAD DE SI","HEAD DE TESOURARIA","HEAD DE TRANSPORTE","HEAD ESG","HEAD M&A","HEAD OF DATA SCIENCE","HEAD OF UX","HEAD TRIBUTÁRIO","JOVEM APRENDIZ","LIDER DE ATENDIMENTO","LIDER DE BACKOFFICE","LIDER DE LABORATORIO","LIDER DE LOGISTICA","LIDER DE MANUTENCAO","LIDER DE MANUTENCAO AUTOMACAO","LIDER DE OPERACOES","LIDER DE QUALIDADE","LIDER DE TI","LIDER DE TRANSPORTE","LIDER FISCAL","LIDER II","LIDER III","LIDER PAF","LÍDER DE BANHO E TOSA","LÍDER DE CONTROLE E ESTOQUE","MEDICO (A) VETERINÁRIO","MEDICO(A) VETERINARIO(A)","OFICIAL DE MANUTENCAO PREDIAL","OPERADOR (A) DE ATENDIMENTO","OPERADOR DE ATENDIMENTO","OPERADOR DE EMPILHADEIRA","OPERADOR(A) DE LOJA","PRODUCT MANAGER JR","PRODUCT MANAGER PL","PRODUCT MANAGER SR","PRODUTOR","PRODUTOR(A) DE AUDIOVISUAL","PROMOTOR DE MARCAS EXCLUSIVAS","RECEPCIONISTA","SECRETARIA EXECUTIVA","SOCIO","SUPERVISOR (A) DE ATENDIMENTO","SUPERVISOR (A) DE AUDITORIA","SUPERVISOR (A) DE LOGISTICA","SUPERVISOR (A) DE RELACIONAMENTO AO CLIENTE","SUPERVISOR (A) IS","SUPERVISOR (A) TECNICO - AUX, CLINICA E IMAGEM","SUPERVISOR (A) TECNICO DE LABORATORIO","SUPERVISOR ADMINISTRATIVO","SUPERVISOR COMERCIAL","SUPERVISOR DE ATENDIMENTO","SUPERVISOR DE AUDIOVISUAL","SUPERVISOR DE BANHO E TOSA","SUPERVISOR DE CADASTRO","SUPERVISOR DE CATEGORIA","SUPERVISOR DE CX","SUPERVISOR DE DESIGN","SUPERVISOR DE IMPLANTACAO","SUPERVISOR DE LOGISTICA","SUPERVISOR DE LOJA","SUPERVISOR DE MANUTENÇÃO","SUPERVISOR DE MARKETING","SUPERVISOR DE MARKETPLACE","SUPERVISOR DE OPERACOES","SUPERVISOR DE PERFORMANCE","SUPERVISOR DE PROJETOS","SUPERVISOR DE QUALIDADE","SUPERVISOR DE RELACIONAMENTO","SUPERVISOR DE RETENCAO","SUPERVISOR DE SAC","SUPERVISOR DE SUPPLY CHAIN","SUPERVISOR DE TRANSPORTE","SUPERVISOR DE WFM","SUPERVISOR JUNIOR","SUPERVISOR PLENO","SUPERVISOR SÊNIOR","SUPERVISOR TECNICO","SUPERVISOR VETERINARIO","SUPERVISOR(A) CONTAS MEDICAS","SUPERVISOR(A) DE ATENDIMENTO","SUPERVISOR(A) DE LABORATORIO","SUPERVISOR(A) DE PLANEJAMENTO","SUPERVISOR(A) DE SDR","SUPERVISOR(A) DE T.I.","SUPERVISOR(A) DE TREINAMENTO","SUPERVISOR(A) FINANCEIRO","SUPERVISOR(A) RH","SÓCIO","TECNICO DE AUTOMACAO JR","TECNICO DE LABORATORIO II","TECNICO DE RADIOLOGIA","TECNICO EM ELETROMECANICA","TECNICO EM SUPORTE PL","TECNICO SEGURANCA DO TRABALHO","TECNICO SEGURANCA DO TRABALHO SR","TRAINEE","TRAINEE I","TRAINEE II","TÉCNICO DE RADIOLOGIA","VENDEDOR(A) I","VENDEDOR(A) II"],
+  centro_de_custo: ["-","1 - ADMINSTRATIVO / FINANCEIRO","10 - LABORATORIAL","1000000 - ATENDIMENTO AO CLIENTE","10000000 - ADMINISTRATIVO","1000100101 - OP - PLANEJ","1000100102 - OP - CD","1000100103 - OP - FACILITIES","1000100106 - OP - TRANSP","1000100107 - OP - PAF","1000100201 - PX - GERAL","1000100202 - PX - APOIO","1000100206 - PX - B2B, Compartilhado","1000100207 - PX - Ecossistema, Alocado","1000100208 - PX - Ecossistema, Compartilhado","1000100209 - PX - B2C, Alocado","1000100210 - PX - B2B, Sistemas","1000100211 - PX - B2B, LOJAS","1000100301 - FIN - GERAL","1000100302 - FIN - FISCAL","1000100303 - FIN - TESOURARIA","1000100304 - FIN - FP&A","1000100305 - FIN - CONTÁBIL","1000100306 - FIN - JURÍDICO","1000100307 - FIN - COMPRAS","1000100401 - RH -  GERAL","1000100402 - RH - TOTAL REWARDS","1000100403 - RH - AQUIS TALENTOS","1000100404 - RH - CULTURA","1000100405 - RH - ESG","1000100406 - RH - GESTAO","1000100407 - APRENDIZ","1000100408 - ESTAGIARIO","1000100501 - COM - GERAL","1000100502 - COM - PRICING","1000100503 - COM - GESTAO CATEG","1000100504 - COM - INVENTORY MANAGEMENT","1000100505 - COM - STRATEGIC REV","1000100507 - COM - ALIMENTOS","1000100508 - COM - INSIDE SALES","1000100509 - COM - TRADE/MERCHAND","1000100510 - COM - MARKETPLACE","1000100601 - ME - GERAL","1000100602 - ME - INOVAÇÃO","1000100603 - ME - MARKETING & SALES","1000100604 - ME - MARKETING & VENDAS","1000100701 - MKT - GERAL","1000100702 - MKT - PERFORMANCE","1000100703 - MKT - BRANDING & PR","1000100706 - MKT - CRM","1000100707 - MKT - CREATIVE","1000100801 - DIG - GERAL","1000100802 - DIG - TECH","1000100803 - DIG - DADOS","1000100804 - DIG - PRODUTO","1000100805 - DIG - DESIGN","1000100901 - PRE - GERAL","1000101001 - SUP - GERAL","1000101002 - SUP - FACILITIES","1000101003 - SUP - TRANSPORTES","1000101004 - SUP - PLANEJAMENTO","1000101005 - SUP - CADASTROS","1000101101 - B2B - PARCERIAS","1000101202 - LJA - GESTAO","1000101203 - LJA - G & P","1000101204 - LJA - OPERAÇÃO","1000101401 - OMINI - GERAL","1000101402 - OMINI - LOJAS","1000101502 - PI - CUIDADOS MÉDICOS, REDE CREDENC","1000101503 - PI - CUIDADOS MÉDICOS, ÁREA MÉDICA","1000101504 - PI - OPERAÇÕES","1000101506 - PI - GERAL","1000101601 - B2B - VETUS","1000101604 - B2B - INSIDE SALES","1000102201 - LB","1000102501 - FINT - ADM","1000102602 - FARMACIA","1000102604 - EXPEDICAO","1000102605 - ADM","1000102607 - SUPPLY","10003 - DOGHERO","1000300101 - OP - PLANEJ","1000300102 - OP - CD","1000300103 - OP - FACILITIES","1000300104 - OP - PETLOG","1000300105 - OP - RH","1000300106 - OP - TRANSPORTES","1000300107 - OP - PAF","1000300108 - OP - TRANSFERÊNCIA","10004 - PORTO PET","1000500102 - OP - CD","1000500103 - OP - FACILITIES","1000500104 - OP - PETLOG","1000800105 - OP - PETLOVE JÁ","1001000105 - OP - PETLOVE JÁ","1001001 - GERAL","100100498 - APRENDIZ","100100499 - ESTAGIARIO","1001101204 - LJA - OPERAÇÃO","1001101405 - LJA - CLÍNICAS Portugal","1001201204 - LJA - OPERAÇÃO","1001201405 - LJA - CLÍNICAS Cidade Jardim","1001300104 - OP - PETLOG","1001300105 - OP - PETLOVE JÁ","1001400104 - OP - PETLOG","10015213 - GER PRODUTOS","1001701204 - LJA - OPERAÇÃO","1001701402 - OMINI - LOJAS","1001900102 - OP - CD","10019612 - GER PORTO.PET","10019613 - COMERCIAL SP","10019614 - COMERCIAL REGIOES","10019615 - PRODUTOS","10019616 - ATENDIMENTO","10019617 - SISTEMAS","10019618 - REDE DE PRESTADORES","10019619 - GESTAO MEDICA VETERINARIA","10019620 - TI","10019621 - BI","10019700 - COMERCIAL REGIOES","1002000104 - OP - PETLOG","1002000105 - OP - PETLOVE JÁ","1002101201 - LJA - GERAL","1002101204 - LJA - OPERAÇÃO","1002101402 - OMINI - LOJAS","1002201204 - LJA - OPERAÇÃO","1002301402 - OMINI - LOJAS","1002401204 - LJA - OPERAÇÃO","1002401402 - OMINI - LOJAS","1002501204 - LJA - OPERAÇÃO","1002601204 - LJA - OPERAÇÃO","1002601405 - LJA - CLÍNICAS Tutóia","1002701204 - LJA - OPERAÇÃO","1002801204 - LJA - OPERAÇÃO","1002801405 - LJA - CLÍNICAS Santos","1002901201 - LJA - GERAL","1002901204 - LJA - OPERAÇÃO","1003001204 - LJA - OPERAÇÃO","1003300209 - PX - B2C, Alocado","1003301502 - PI - CUIDADOS MÉDICOS, REDE CREDENC","1003301503 - PI - CUIDADOS MÉDICOS, ÁREA MÉDICA","1003301504 - PI - INSIDE SALES","1006 - DIGITAL","11 - IMPLANTACAO","11 - LOGISTICA","11000000 - OPERACAO","12000000 - DELIVERY","14 - APOIO LABORATORIAL","14000000 - SUPPLY","15 - AUDITORIA FATURAMENTO","15000000 - PROJETOS","16 - CADASTRO","16000000 - PRODUTO","17 - CAT","17000000 - BI","18000000 - NOVOS NEGOCIOS","19001001 - CONTEUDO","2 - ATENDIMENTO","2000000 - COMERCIAL","20001001 - PLANNING E REVENUE","2000100305 - FIN - CONTÁBIL","2000100802 - DIG - TECH","2000100803 - DIG - DADOS","2000100805 - DIG - DESIGN","2000101602 - B2B - VETSMART","2001000 - COMERCIAL - PAF","21000000 - OMNICHANNEL","22000000 - JURIDICO","23000000 - MARCAS EXCLUSIVAS","24000000 - UX DESIGN","25000000 - PLANEJAMENTO DE OPERACOES","27000000 - ESG","3 - COMERCIAL","3000000 - CONTROLADORIA E FINANCAS","3000100210 - PX - B2B, SISTEMAS","3000100408 - RH - ESTAGIARIO","3000100509 - COM - TRADE/CAMPANHAS","3000100802 - DIG - TECH","3000100804 - DIG - PRODUTO","3000100805 - DIG - DESIGN","3000101601 - B2B - VETUS","4 - CONTENÇÃO","4000000 - RECURSOS HUMANOS","4000100202 - PX - APOIO","4000100209 - PX - B2C, ALOCADO","4000100504 - COM - GESTÃO INVENT","4000100509 - COM - TRADE/CAMPANHAS","4000100703 - MKT - BRANDING","4000100802 - DIG - TECH","4000100803 - DIG - DADOS","4000100804 - DIG - PRODUTO","4000100805 - DIG - DESIGN","4000101701 - SER - OPERAÇÕES","4000101702 - SER - ESTRATÉGIA","48 - HEALTH FOR PET","5000000 - LOGISTICA","5000100202 - PX - B2C, Alocado","5000100207 - PX - Ecossistema, Alocado","5000100209 - PX - B2C, ALOCADO","5000100301 - FIN - GERAL","5000100302 - FIN - FISCAL","5000100303 - FIN - TESOURARIA","5000100304 - FIN - FP&A","5000100305 - FIN - CONTÁBIL","5000100401 - RH -  GERAL","5000100701 - MKT - GERAL","5000100702 - MKT - PERFORMANCE","5000100706 - MKT - CRM","5000100707 - MKT - CREATIVE","5000100802 - DIG - TECH","5000100803 - DIG - DADOS","5000100804 - DIG - PRODUTO","5000100805 - DIG - DESIGN","5000101501 - PI - DATA, PORTFOLIO & INSIGHT","5000101502 - PI - CUIDADOS MÉDICOS, REDE CREDENCIADA","5000101503 - PI - CUIDADOS MÉDICOS, ÁREA MÉDICA","5000101504 - PI - OPERAÇÕES","5000101506 - PI - GERAL","5000101603 - B2B - PARCERIAS","5000101604 - B2B - INSIDE SALES","5001000 - LOGISTICA - AUXILIARES","50019619 - GESTAO MEDICA VETERINARIA","5002000 - LOGISTICA - LIDERES","5003000 - LOGISTICA - SUPORTE","5004000 - LOGISTICA - CADASTRO","5005000 - LOGISTICA - FACILITIES","6 - IMAGEM","6000000 - MARKETING","7 - LABORATORIAL","8 - RECEPÇÃO","8000000 - TI","9 - T.I.","999 - GERAL"]
+};
+
+// Extensões dinâmicas (novas UOs, cargos, estabelecimentos criados em tela)
+const CUSTOM = { uo: [], cargo: [], estabelecimento: [], empresa: [] };
+
+const ROLES = {
+  hrops:   { label:'HROps Admin',        color:'#5A31D8' },
+  hrbp:    { label:'HRBP',               color:'#22C55E' },
+  gestor:  { label:'Gestor',             color:'#E8543A' },
+};
+
+let USERS = [
+  { id:'u1', nome:'Admin HROps',  email:'hrops@petlove.com.br',  senha:'hrops2026',  role:'hrops',  area:'', ativo:true },
+  { id:'u2', nome:'HRBP Digital', email:'hrbp@petlove.com.br',   senha:'hrbp2026',   role:'hrbp',   area:'DIGITAL', ativo:true },
+  { id:'u3', nome:'Gestor Digital',email:'gestor@petlove.com.br', senha:'gestor2026', role:'gestor', area:'DIGITAL', ativo:true },
+];
+
+// Posições solicitadas
+let POSICOES = [
+  { id:'POS-001', acao:'Criar', empresa:'PETLOVE TECNOLOGIA LTDA', estabelecimento:'PETLOVE TECNOLOGIA LTDA', uo:'EQUIPE_CX_11', cargo:'ANALISTA DE ATENDIMENTO', gestor:'Ana Lima', cc:'PX - Ecossistema, Alocado', tipo:'SG&A', aprovacao_sga:true, motivo:'Headcount aprovado Q1', data_solic:'2026-04-10', status:'aprovada', criado_por:'u2', obs:'' },
+  { id:'POS-002', acao:'Criar', empresa:'PETLOVE TECNOLOGIA LTDA', estabelecimento:'PETLOVE MATRIZ',           uo:'EQUIPE_DADOS - ECOMM', cargo:'ANALISTA DE DADOS PL', gestor:'Carlos Melo', cc:'DADOS - BI', tipo:'SG&A', aprovacao_sga:true, motivo:'Substituição', data_solic:'2026-04-14', status:'pendente', criado_por:'u3', obs:'' },
+  { id:'POS-003', acao:'Criar', empresa:'PETLOVE SAUDE LTDA',       estabelecimento:'PETLOVE SAUDE LTDA',      uo:'EQUIPE_COMERCIAL B2B SAUDE', cargo:'ANALISTA COMERCIAL PL', gestor:'Mariana Souza', cc:'LJA - OPERAÇÃO', tipo:'Margem', aprovacao_sga:false, motivo:'Expansão B2B', data_solic:'2026-04-18', status:'pendente', criado_por:'u3', obs:'' },
+];
+
+// Solicitações de novo Estabelecimento / UO / Cargo
+let SOLICITACOES_INFRA = [];
+
+let currentUser = null;
+let activeDropdown = null;
+
+// ============================================================
+// AUTH
+// ============================================================
+function doLogin(){
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const pass  = document.getElementById('login-pass').value;
+  const errEl = document.getElementById('login-err');
+  errEl.style.display='none';
+  const user = USERS.find(u=>u.email.toLowerCase()===email && u.senha===pass && u.ativo);
+  if(!user){ errEl.textContent='E-mail ou senha incorretos.'; errEl.style.display='block'; return; }
+  currentUser=user;
+  sessionStorage.setItem('pl_pos_user', JSON.stringify({id:user.id}));
+  initApp();
+}
+
+function doLogout(){
+  currentUser=null;
+  sessionStorage.removeItem('pl_pos_user');
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-overlay').style.display='flex';
+  document.getElementById('login-pass').value='';
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function initApp(){
+  document.getElementById('login-overlay').style.display='none';
+  document.getElementById('app').style.display='block';
+  const av = document.getElementById('hdr-avatar');
+  av.textContent = currentUser.nome.split(' ').map(w=>w[0]).slice(0,2).join('');
+  av.style.background = ROLES[currentUser.role]?.color||'#9186B8';
+  document.getElementById('hdr-name').textContent = currentUser.nome;
+  const rb = document.getElementById('hdr-role-badge');
+  rb.textContent = ROLES[currentUser.role]?.label||currentUser.role;
+  rb.style.background = ROLES[currentUser.role]?.color||'#9186B8';
+  buildNav();
+  navigateTo(currentUser.role==='gestor'?'posicoes':currentUser.role==='hrbp'?'lista':'lista');
+}
+
+// ============================================================
+// NAV
+// ============================================================
+const NAV_CONFIG = {
+  posicoes: { label:'Nova Posição',       emoji:'➕', roles:['gestor','hrbp','hrops'] },
+  massa:    { label:'Carga em Massa',     emoji:'📂', roles:['hrbp','hrops'] },
+  lista:    { label:'Posições',           emoji:'📋', roles:['hrbp','hrops'] },
+  usuarios: { label:'Usuários',           emoji:'👥', roles:['hrops'] },
+};
+
+function buildNav(){
+  const el = document.getElementById('nav-tabs');
+  el.innerHTML='';
+  Object.entries(NAV_CONFIG).forEach(([key,cfg])=>{
+    if(!cfg.roles.includes(currentUser.role)) return;
+    const d=document.createElement('div');
+    d.className='nav-tab';
+    d.id='tab-'+key;
+    let badge='';
+    if(key==='lista'){ const p=POSICOES.filter(x=>x.status==='pendente').length; if(p>0) badge=`<span class="nbadge">${p}</span>`; }
+    d.innerHTML=`${cfg.emoji} ${cfg.label}${badge}`;
+    d.onclick=()=>navigateTo(key);
+    el.appendChild(d);
+  });
+}
+
+function navigateTo(tab){
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.sec-page').forEach(s=>s.classList.remove('active'));
+  const tabEl=document.getElementById('tab-'+tab);
+  if(tabEl) tabEl.classList.add('active');
+  const secEl=document.getElementById('sec-'+tab);
+  if(secEl){ secEl.classList.add('active'); renderSection(tab,secEl); }
+}
+
+function renderSection(tab,el){
+  if(tab==='posicoes') renderPosicoes(el);
+  else if(tab==='massa') renderMassa(el);
+  else if(tab==='lista') renderLista(el);
+  else if(tab==='usuarios') renderUsuarios(el);
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function fmtDate(d){ if(!d)return'—'; const p=d.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
+function genId(p){ return p+'-'+(Date.now()+'').slice(-6); }
+function getUser(id){ return USERS.find(u=>u.id===id)||{nome:'—'}; }
+
+const STATUS_CFG = {
+  pendente:  { label:'Pendente',  cls:'badge-yellow' },
+  aprovada:  { label:'Aprovada',  cls:'badge-green'  },
+  reprovada: { label:'Reprovada', cls:'badge-coral'  },
+  enviada:   { label:'Enviada',   cls:'badge-blue'   },
+};
+function stBadge(s){ const c=STATUS_CFG[s]||{label:s,cls:'badge-gray'}; return `<span class="badge ${c.cls}">${c.label}</span>`; }
+
+// ============================================================
+// SEARCH SELECT
+// ============================================================
+function setupSS(inputId, dropId, dataArr, customArr, allowNew, onSelect){
+  const inp = document.getElementById(inputId);
+  const dd  = document.getElementById(dropId);
+  if(!inp||!dd) return;
+
+  function render(q){
+    const all = [...dataArr,...(customArr||[])];
+    const filtered = q ? all.filter(i=>i.toLowerCase().includes(q.toLowerCase())).slice(0,30) : all.slice(0,30);
+    const hl = (txt)=>txt.replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),m=>`<span class="ss-hl">${m}</span>`);
+    let html = filtered.map(i=>`<div class="ss-option" onmousedown="pickSS('${inputId}','${dropId}','${i.replace(/'/g,"\\'")}')">${q?hl(i):i}</div>`).join('');
+    if(!html) html='<div class="ss-no">Nenhum resultado</div>';
+    if(allowNew && q && !all.find(i=>i.toLowerCase()===q.toLowerCase())){
+      html += `<div class="ss-add" onmousedown="addNewOption('${inputId}','${dropId}','${q.replace(/'/g,"\\'")}')">＋ Adicionar "<strong>${q}</strong>"</div>`;
+    }
+    dd.innerHTML=html;
+  }
+
+  inp.addEventListener('focus',()=>{ render(inp.value); positionDD(inp,dd); dd.classList.add('open'); activeDropdown=dd; });
+  inp.addEventListener('input',()=>{ render(inp.value); positionDD(inp,dd); dd.classList.add('open'); });
+  inp.addEventListener('blur',()=>{ setTimeout(()=>dd.classList.remove('open'),200); });
+}
+
+function pickSS(inputId, dropId, val){
+  document.getElementById(inputId).value=val;
+  document.getElementById(dropId).classList.remove('open');
+}
+
+function addNewOption(inputId, dropId, val){
+  // Determina qual array custom adicionar
+  if(inputId.includes('uo')) CUSTOM.uo.push(val);
+  else if(inputId.includes('cargo')) CUSTOM.cargo.push(val);
+  else if(inputId.includes('estab')) CUSTOM.estabelecimento.push(val);
+  document.getElementById(inputId).value=val;
+  document.getElementById(dropId).classList.remove('open');
+  toast(`"${val}" adicionado como opção temporária`,'wa');
+}
+
+function positionDD(inp, dd){
+  const r=inp.getBoundingClientRect();
+  dd.style.top=(r.bottom+window.scrollY+4)+'px';
+  dd.style.left=r.left+'px';
+  dd.style.width=r.width+'px';
+}
+
+document.addEventListener('click',e=>{ if(activeDropdown && !e.target.closest('.search-select-wrap')) activeDropdown.classList.remove('open'); });
+
+// ============================================================
+// RENDER — NOVA POSIÇÃO (FORMULÁRIO INDIVIDUAL)
+// ============================================================
+let formData = {};
+
+function renderPosicoes(el){
+  el.innerHTML=`
+  <div class="hero">
+    <h1>📋 Solicitação de Posição</h1>
+    <p>Preencha os dados abaixo para criar ou atualizar uma posição. Campos com <span style="color:#FFA840">*</span> são obrigatórios.</p>
+  </div>
+
+  <div class="steps">
+    <div class="step"><div class="step-num active" id="sn1">1</div><div class="step-lbl">Identificação<span>Ação e empresa</span></div></div>
+    <div class="step-sep"></div>
+    <div class="step"><div class="step-num wait" id="sn2">2</div><div class="step-lbl">Dados da Posição<span>Empresa, UO e cargo</span></div></div>
+    <div class="step-sep"></div>
+    <div class="step"><div class="step-num wait" id="sn3">3</div><div class="step-lbl">Classificação<span>Centro de custo</span></div></div>
+    <div class="step-sep"></div>
+    <div class="step"><div class="step-num wait" id="sn4">4</div><div class="step-lbl">Revisão<span>Confirmar e enviar</span></div></div>
+  </div>
+
+  <div id="form-body"></div>
+  `;
+  formData={};
+  renderFormStep(1);
+}
+
+function renderFormStep(step){
+  [1,2,3,4].forEach(i=>{
+    const el=document.getElementById('sn'+i);
+    if(!el) return;
+    el.className='step-num '+(i<step?'done':i===step?'active':'wait');
+  });
+  const el=document.getElementById('form-body');
+  if(step===1) el.innerHTML=formStep1();
+  else if(step===2) el.innerHTML=formStep2();
+  else if(step===3) el.innerHTML=formStep3();
+  else if(step===4) el.innerHTML=formStep4();
+
+  if(step===2){
+    setupSS('f-uo','dd-uo', DATA.unidade_organizacional, CUSTOM.uo, true);
+    setupSS('f-cargo','dd-cargo', DATA.cargo, CUSTOM.cargo, true);
+    setupSS('f-estab','dd-estab', DATA.estabelecimento, CUSTOM.estabelecimento, true);
+  }
+  if(step===3){
+    setupSS('f-cc','dd-cc', DATA.centro_de_custo||[], [], false);
+  }
+}
+
+function formStep1(){
+  return `<div class="card">
+  <div class="card-header"><div class="card-icon">📋</div><div><h2>Identificação da Solicitação</h2><p>Escolha a ação e preencha os dados básicos</p></div></div>
+  <div class="card-body">
+    <div class="field" style="margin-bottom:18px">
+      <label>O que você deseja fazer? <span class="req">*</span></label>
+      <div class="radio-group" id="rg-acao">
+        <label class="radio-opt ${formData.acao!=='Atualizar'?'sel':''}" onclick="pickRadio('rg-acao',this);formData.acao='Criar';toggleAtualizar(false)"><input type="radio" name="acao" value="Criar"> ＋ Criar nova posição</label>
+        <label class="radio-opt ${formData.acao==='Atualizar'?'sel':''}" onclick="pickRadio('rg-acao',this);formData.acao='Atualizar';toggleAtualizar(true)"><input type="radio" name="acao" value="Atualizar"> ✏️ Atualizar posição existente</label>
+      </div>
+    </div>
+    <div id="wrap-atualizar" style="display:${formData.acao==='Atualizar'?'block':'none'};margin-bottom:18px">
+      <div class="alert alert-yellow"><span class="alert-icon">⚠️</span>
+        <div><strong>Atenção:</strong> Informe o código ou nome exato da posição a ser atualizada no campo abaixo.</div>
+      </div>
+      <div class="field">
+        <label>Código / Nome da Posição a Atualizar <span class="req">*</span></label>
+        <input class="field" id="f-pos-id" type="text" placeholder="Ex: POS-001 ou código da LG" value="${formData.pos_id||''}">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Data da Solicitação</label>
+        <input type="date" id="f-data" value="${formData.data_solic||new Date().toISOString().slice(0,10)}">
+      </div>
+      <div class="field">
+        <label>Motivo / Contexto <span class="req">*</span></label>
+        <input type="text" id="f-motivo" placeholder="Ex: Substituição, headcount aprovado, projeto X..." value="${formData.motivo||''}">
+      </div>
+    </div>
+  </div>
+  </div>
+  <div class="btn-group" style="justify-content:flex-end">
+    <button class="btn btn-primary" onclick="saveStep1()">Próximo →</button>
+  </div>`;
+}
+
+function formStep2(){
+  return `<div class="card">
+  <div class="card-header"><div class="card-icon">🏢</div><div><h2>Dados da Posição</h2><p>Empresa, UO e cargo</p></div></div>
+  <div class="card-body">
+    <div class="grid-2">
+      <div class="field">
+        <label>Empresa <span class="req">*</span></label>
+        <select id="f-empresa">
+          <option value="">Selecione</option>
+          ${[...DATA.empresa,...CUSTOM.empresa].map(e=>`<option value="${e}" ${formData.empresa===e?'selected':''}>${e}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field">
+        <label>Estabelecimento <span class="req">*</span>
+          <button type="button" class="btn btn-sm btn-secondary" style="margin-left:8px" onclick="solicitarNovo('estabelecimento')">+ Novo</button>
+        </label>
+        <div class="search-select-wrap">
+          <input type="text" id="f-estab" placeholder="Digite para buscar..." autocomplete="off" value="${formData.estabelecimento||''}">
+          <span class="dd-icon">▾</span>
+          <div class="ss-dropdown" id="dd-estab"></div>
+        </div>
+      </div>
+    </div>
+    <div class="divider"><div class="divider-line"></div><div class="divider-label">Estrutura Organizacional</div><div class="divider-line"></div></div>
+    <div class="grid-2">
+      <div class="field span-2">
+        <label>Unidade Organizacional (UO) <span class="req">*</span>
+          <button type="button" class="btn btn-sm btn-secondary" style="margin-left:8px" onclick="solicitarNovo('uo')">+ Nova UO</button>
+        </label>
+        <div class="search-select-wrap">
+          <input type="text" id="f-uo" placeholder="Digite para buscar a UO..." autocomplete="off" value="${formData.uo||''}">
+          <span class="dd-icon">▾</span>
+          <div class="ss-dropdown" id="dd-uo"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Gestor Direto <span class="opt">opcional</span></label>
+        <input type="text" id="f-gestor" placeholder="Nome do gestor" value="${formData.gestor||''}">
+      </div>
+      <div class="field">
+        <label>Cargo <span class="req">*</span>
+          <button type="button" class="btn btn-sm btn-secondary" style="margin-left:8px" onclick="solicitarNovo('cargo')">+ Novo Cargo</button>
+        </label>
+        <div class="search-select-wrap">
+          <input type="text" id="f-cargo" placeholder="Digite para buscar o cargo..." autocomplete="off" value="${formData.cargo||''}">
+          <span class="dd-icon">▾</span>
+          <div class="ss-dropdown" id="dd-cargo"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+  <div class="btn-group" style="justify-content:space-between">
+    <button class="btn btn-gray" onclick="renderFormStep(1)">← Voltar</button>
+    <button class="btn btn-primary" onclick="saveStep2()">Próximo →</button>
+  </div>`;
+}
+
+function formStep3(){
+  return `<div class="card">
+  <div class="card-header"><div class="card-icon">💰</div><div><h2>Classificação Financeira</h2><p>Centro de custo e tipo de posição</p></div></div>
+  <div class="card-body">
+    <div class="grid-2">
+      <div class="field span-2">
+        <label>Centro de Custo <span class="req">*</span></label>
+        <div class="search-select-wrap">
+          <input type="text" id="f-cc" placeholder="Digite para buscar o CC..." autocomplete="off" value="${formData.cc||''}">
+          <span class="dd-icon">▾</span>
+          <div class="ss-dropdown" id="dd-cc"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Tipo de Posição <span class="req">*</span></label>
+        <div class="radio-group" id="rg-tipo">
+          <label class="radio-opt ${formData.tipo==='Margem'?'sel':''}" onclick="pickRadio('rg-tipo',this);formData.tipo='Margem'"><input type="radio" name="tipo" value="Margem"> Margem</label>
+          <label class="radio-opt ${formData.tipo!=='Margem'?'sel':''}" onclick="pickRadio('rg-tipo',this);formData.tipo='SG&A'"><input type="radio" name="tipo" value="SG&A"> SG&A</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Aprovação Bruna Passarelli / Bruno Junqueira?</label>
+        <div class="toggle-group">
+          <button type="button" class="toggle-btn yes ${formData.aprovacao_sga!==false?'sel':''}" id="tg-yes" onclick="setToggle(true)">✓ Sim</button>
+          <button type="button" class="toggle-btn no ${formData.aprovacao_sga===false?'sel':''}" id="tg-no" onclick="setToggle(false)">✗ Não</button>
+        </div>
+      </div>
+      <div class="field span-2">
+        <label>Observações <span class="opt">opcional</span></label>
+        <textarea id="f-obs" placeholder="Informações adicionais, justificativa orçamentária...">${formData.obs||''}</textarea>
+      </div>
+    </div>
+  </div>
+  </div>
+  <div class="btn-group" style="justify-content:space-between">
+    <button class="btn btn-gray" onclick="renderFormStep(2)">← Voltar</button>
+    <button class="btn btn-primary" onclick="saveStep3()">Revisar →</button>
+  </div>`;
+}
+
+function formStep4(){
+  return `<div class="card" style="border-color:var(--purple-mid)">
+  <div class="card-header"><div class="card-icon">✅</div><div><h2>Revisão da Solicitação</h2><p>Confira os dados antes de enviar</p></div></div>
+  <div class="card-body">
+    <div class="grid-2" style="gap:10px">
+      ${row('Ação',formData.acao)}
+      ${row('Data',fmtDate(formData.data_solic))}
+      ${row('Motivo',formData.motivo)}
+      ${row('Empresa',formData.empresa)}
+      ${row('Estabelecimento',formData.estabelecimento)}
+      ${row('UO',formData.uo)}
+      ${row('Cargo',formData.cargo)}
+      ${row('Gestor Direto',formData.gestor||'—')}
+      ${row('Centro de Custo',formData.cc)}
+      ${row('Tipo',formData.tipo)}
+      ${row('Aprovação SGA',formData.aprovacao_sga?'Sim':'Não')}
+      ${formData.obs?row('Obs',formData.obs):''}
+    </div>
+    <div class="alert alert-purple" style="margin-top:16px"><span class="alert-icon">ℹ️</span>
+      Após envio, a solicitação ficará disponível para aprovação pelo HROps/HRBP no painel de Posições.
+    </div>
+  </div>
+  </div>
+  <div class="btn-group" style="justify-content:space-between">
+    <button class="btn btn-gray" onclick="renderFormStep(3)">← Voltar</button>
+    <div class="btn-group">
+      <button class="btn btn-secondary" onclick="salvarRascunho()">💾 Salvar Rascunho</button>
+      <button class="btn btn-green" onclick="enviarPosicao()">📨 Enviar para Aprovação</button>
+    </div>
+  </div>`;
+}
+
+function row(lbl,val){ return `<div><div class="kpi-lbl">${lbl}</div><div style="font-size:13px;font-weight:700;color:var(--text)">${val||'—'}</div></div>`; }
+
+// Step save
+function saveStep1(){
+  formData.acao = formData.acao||'Criar';
+  formData.data_solic = document.getElementById('f-data')?.value || new Date().toISOString().slice(0,10);
+  formData.motivo = document.getElementById('f-motivo')?.value||'';
+  if(!formData.motivo){ toast('Informe o motivo da solicitação.','err'); return; }
+  renderFormStep(2);
+}
+function saveStep2(){
+  formData.empresa = document.getElementById('f-empresa')?.value||'';
+  formData.estabelecimento = document.getElementById('f-estab')?.value||'';
+  formData.uo = document.getElementById('f-uo')?.value||'';
+  formData.cargo = document.getElementById('f-cargo')?.value||'';
+  formData.gestor = document.getElementById('f-gestor')?.value||'';
+  if(!formData.empresa||!formData.uo||!formData.cargo){ toast('Empresa, UO e Cargo são obrigatórios.','err'); return; }
+  renderFormStep(3);
+}
+function saveStep3(){
+  formData.cc = document.getElementById('f-cc')?.value||'';
+  formData.tipo = formData.tipo||'SG&A';
+  formData.obs = document.getElementById('f-obs')?.value||'';
+  if(!formData.cc){ toast('Centro de Custo é obrigatório.','err'); return; }
+  renderFormStep(4);
+}
+
+function toggleAtualizar(show){ const w=document.getElementById('wrap-atualizar'); if(w) w.style.display=show?'block':'none'; }
+function pickRadio(gId, el){ document.querySelectorAll('#'+gId+' .radio-opt').forEach(o=>o.classList.remove('sel')); el.classList.add('sel'); }
+function setToggle(val){
+  formData.aprovacao_sga=val;
+  document.getElementById('tg-yes').classList.toggle('sel',val===true);
+  document.getElementById('tg-no').classList.toggle('sel',val===false);
+}
+
+function salvarRascunho(){ toast('Rascunho salvo!','ok'); }
+
+function enviarPosicao(){
+  const pos={
+    id: genId('POS'),
+    ...formData,
+    status:'pendente',
+    criado_por:currentUser.id,
+  };
+  POSICOES.push(pos);
+  formData={};
+  toast('Posição enviada para aprovação!','ok');
+  buildNav();
+  setTimeout(()=>navigateTo('posicoes'),600);
+}
+
+// ============================================================
+// SOLICITAR NOVO (UO / Cargo / Estabelecimento)
+// ============================================================
+function solicitarNovo(tipo){
+  const labels = { uo:'Nova Unidade Organizacional', cargo:'Novo Cargo', estabelecimento:'Novo Estabelecimento' };
+  document.getElementById('modal-novo-title').textContent = labels[tipo]||'Nova Solicitação';
+
+  document.getElementById('modal-novo-body').innerHTML = `
+  <div class="alert alert-blue"><span class="alert-icon">ℹ️</span>
+    Preencha os dados abaixo para solicitar a criação. O HROps irá avaliar e criar no sistema LG após aprovação.
+  </div>
+  <div class="field" style="margin-bottom:14px">
+    <label>Nome ${labels[tipo]||''} <span class="req">*</span></label>
+    <input type="text" id="nov-nome" placeholder="Nome exato conforme padrão Petlove...">
+  </div>
+  ${tipo==='uo'?`
+  <div class="grid-2" style="gap:14px">
+    <div class="field">
+      <label>Nível (N1–N6 ou Staff)</label>
+      <select id="nov-nivel"><option>STAFF</option><option>N1</option><option>N2</option><option>N3</option><option>N4</option><option>N5</option><option>N6</option></select>
+    </div>
+    <div class="field">
+      <label>BU / Diretoria</label>
+      <input type="text" id="nov-bu" placeholder="Ex: DIGITAL">
+    </div>
+    <div class="field span-2">
+      <label>Gestor responsável pela UO</label>
+      <input type="text" id="nov-gestor" placeholder="Nome do gestor líder da UO">
+    </div>
+  </div>`:''}
+  ${tipo==='cargo'?`
+  <div class="grid-2" style="gap:14px">
+    <div class="field">
+      <label>Nível do Cargo</label>
+      <select id="nov-nivel"><option>Júnior</option><option>Pleno</option><option>Sênior</option><option>Especialista</option><option>Coordenador</option><option>Gerente</option><option>Diretor</option></select>
+    </div>
+    <div class="field">
+      <label>Área / Família</label>
+      <input type="text" id="nov-area" placeholder="Ex: Tecnologia, Dados, RH...">
+    </div>
+  </div>`:''}
+  ${tipo==='estabelecimento'?`
+  <div class="grid-2" style="gap:14px">
+    <div class="field">
+      <label>CNPJ</label>
+      <input type="text" id="nov-cnpj" placeholder="00.000.000/0000-00">
+    </div>
+    <div class="field">
+      <label>Cidade / UF</label>
+      <input type="text" id="nov-cidade" placeholder="Ex: São Paulo / SP">
+    </div>
+  </div>`:''}
+  <div class="field" style="margin-top:14px">
+    <label>Justificativa / Contexto</label>
+    <textarea id="nov-just" placeholder="Por que é necessário criar este item? Qual a demanda?"></textarea>
+  </div>
+  `;
+  document.getElementById('modal-novo-footer').innerHTML=`
+    <button class="btn btn-gray" onclick="closeModal('modal-novo')">Cancelar</button>
+    <button class="btn btn-primary" onclick="confirmarSolicitacaoNovo('${tipo}')">📨 Solicitar criação</button>
+  `;
+  openModal('modal-novo');
+}
+
+function confirmarSolicitacaoNovo(tipo){
+  const nome = document.getElementById('nov-nome')?.value.trim();
+  if(!nome){ toast('Nome é obrigatório.','err'); return; }
+  const sol = { id:genId('SOL'), tipo, nome, status:'pendente', criado_por:currentUser.id, criado_em:new Date().toISOString().slice(0,10) };
+  SOLICITACOES_INFRA.push(sol);
+  // Adiciona temporariamente ao CUSTOM para já aparecer nos dropdowns
+  if(tipo==='uo') CUSTOM.uo.push(nome);
+  else if(tipo==='cargo') CUSTOM.cargo.push(nome);
+  else if(tipo==='estabelecimento') CUSTOM.estabelecimento.push(nome);
+  toast(`Solicitação de novo ${tipo} enviada ao HROps!`,'ok');
+  closeModal('modal-novo');
+}
+
+// ============================================================
+// CARGA EM MASSA
+// ============================================================
+function renderMassa(el){
+  el.innerHTML=`
+  <div class="hero">
+    <h1>📂 Carga em Massa de Posições</h1>
+    <p>Faça upload de uma planilha (.xlsx ou .csv) para criar múltiplas posições de uma só vez.</p>
+  </div>
+
+  <div class="card">
+  <div class="card-header"><div class="card-icon">📥</div><div><h2>Download do Layout</h2><p>Baixe a planilha modelo antes de preencher</p></div></div>
+  <div class="card-body">
+    <div class="alert alert-blue"><span class="alert-icon">📋</span>
+      <div>Use exatamente as colunas do layout abaixo. Não altere os cabeçalhos. Campos obrigatórios: <strong>acao, empresa, uo, cargo, cc, tipo</strong>.</div>
+    </div>
+    <div class="tbl-wrap" style="margin-bottom:16px">
+    <div class="tbl-scroll">
+    <table>
+      <thead><tr>
+        <th>acao*</th><th>empresa*</th><th>estabelecimento</th><th>uo*</th>
+        <th>cargo*</th><th>gestor</th><th>cc*</th><th>tipo*</th>
+        <th>aprovacao_sga</th><th>motivo</th><th>obs</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td>Criar</td><td>PETLOVE TECNOLOGIA LTDA</td><td>PETLOVE MATRIZ</td><td>EQUIPE_CX_11</td>
+          <td>ANALISTA DE DADOS PL</td><td>Ana Lima</td><td>PX - Ecossistema</td><td>SG&A</td>
+          <td>Sim</td><td>Substituição</td><td></td>
+        </tr>
+      </tbody>
+    </table>
+    </div></div>
+    <button class="btn btn-primary" onclick="downloadLayout()">⬇️ Baixar Layout (.xlsx)</button>
+  </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+  <div class="card-header"><div class="card-icon">📤</div><div><h2>Upload da Planilha</h2><p>Arraste ou selecione o arquivo preenchido</p></div></div>
+  <div class="card-body">
+    <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()"
+      ondragover="event.preventDefault();this.classList.add('drag')"
+      ondragleave="this.classList.remove('drag')"
+      ondrop="handleDrop(event)">
+      <div class="upload-zone-icon">📁</div>
+      <div class="upload-zone-title">Clique ou arraste o arquivo aqui</div>
+      <div class="upload-zone-sub">.xlsx ou .csv · Máximo 5MB</div>
+      <input type="file" id="file-input" accept=".xlsx,.csv" onchange="handleFileInput(this)">
+    </div>
+    <div id="upload-preview" style="margin-top:16px"></div>
+  </div>
+  </div>
+  `;
+}
+
+function downloadLayout(){
+  if(typeof XLSX==='undefined'){ toast('Biblioteca de Excel não carregada. Verifique conexão.','err'); return; }
+  const cols = ['acao','empresa','estabelecimento','uo','cargo','gestor','cc','tipo','aprovacao_sga','motivo','obs'];
+  const exemplo = ['Criar','PETLOVE TECNOLOGIA LTDA','PETLOVE MATRIZ','EQUIPE_CX_11','ANALISTA DE DADOS PL','Ana Lima','PX - Ecossistema, Alocado','SG&A','Sim','Substituição',''];
+  const ws = XLSX.utils.aoa_to_sheet([cols, exemplo]);
+  ws['!cols'] = cols.map(()=>({wch:26}));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Posições');
+  XLSX.writeFile(wb, 'layout_carga_posicoes.xlsx');
+  toast('Layout baixado!','ok');
+}
+
+function handleDrop(e){
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if(file) processFile(file);
+}
+
+function handleFileInput(inp){
+  if(inp.files[0]) processFile(inp.files[0]);
+}
+
+function processFile(file){
+  if(!file.name.match(/\.(xlsx|csv)$/i)){ toast('Formato inválido. Use .xlsx ou .csv','err'); return; }
+  if(file.size>5*1024*1024){ toast('Arquivo muito grande. Máximo 5MB.','err'); return; }
+
+  const reader = new FileReader();
+  reader.onload = e=>{
+    let rows=[];
+    try{
+      if(typeof XLSX!=='undefined'){
+        const wb=XLSX.read(e.target.result,{type:'array'});
+        const ws=wb.Sheets[wb.SheetNames[0]];
+        rows=XLSX.utils.sheet_to_json(ws,{defval:''});
+      }
+    }catch(err){ toast('Erro ao ler arquivo: '+err.message,'err'); return; }
+    renderUploadPreview(rows);
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function renderUploadPreview(rows){
+  const el=document.getElementById('upload-preview');
+  if(!rows.length){ el.innerHTML='<div class="alert alert-coral"><span class="alert-icon">❌</span>Arquivo vazio ou formato inválido.</div>'; return; }
+
+  const required=['acao','empresa','uo','cargo','cc','tipo'];
+  const headers=Object.keys(rows[0]).map(h=>h.toLowerCase().trim());
+  const missing=required.filter(r=>!headers.some(h=>h.includes(r)));
+
+  if(missing.length){
+    el.innerHTML=`<div class="alert alert-coral"><span class="alert-icon">❌</span>Colunas obrigatórias não encontradas: <strong>${missing.join(', ')}</strong>. Verifique o layout.</div>`;
+    return;
+  }
+
+  // Validar linhas
+  const erros=[];
+  rows.forEach((r,i)=>{ required.forEach(f=>{ const v=r[f]||r[f.charAt(0).toUpperCase()+f.slice(1)]||''; if(!v) erros.push(`Linha ${i+2}: campo "${f}" vazio`); }); });
+
+  el.innerHTML=`
+  <div class="alert ${erros.length?'alert-yellow':'alert-green'}">
+    <span class="alert-icon">${erros.length?'⚠️':'✅'}</span>
+    <div><strong>${rows.length} linha(s) encontrada(s).</strong>
+    ${erros.length?` ${erros.length} erro(s) encontrado(s):`:'Todos os campos obrigatórios preenchidos. Pronto para importar!'}
+    ${erros.length?'<ul style="margin-top:6px">'+erros.slice(0,5).map(e=>`<li style="font-size:11px">${e}</li>`).join('')+(erros.length>5?`<li>...e mais ${erros.length-5}</li>`:'')+'</ul>':''}</div>
+  </div>
+  <div class="tbl-wrap" style="margin-bottom:16px"><div class="tbl-scroll">
+  <table><thead><tr>
+    ${Object.keys(rows[0]).map(h=>`<th>${h}</th>`).join('')}<th>Status</th>
+  </tr></thead><tbody>
+  ${rows.slice(0,10).map((r,i)=>{
+    const temErro=erros.some(e=>e.startsWith(`Linha ${i+2}`));
+    return `<tr style="${temErro?'background:#fff5f5':''}">
+      ${Object.values(r).map(v=>`<td>${v}</td>`).join('')}
+      <td>${temErro?'<span class="badge badge-coral">Erro</span>':'<span class="badge badge-green">OK</span>'}</td>
+    </tr>`;
+  }).join('')}
+  ${rows.length>10?`<tr><td colspan="${Object.keys(rows[0]).length+1}" style="text-align:center;font-size:11px;color:var(--text-light)">...e mais ${rows.length-10} linhas</td></tr>`:''}
+  </tbody></table></div></div>
+  ${!erros.length?`<button class="btn btn-green" onclick="importarPosicoes(${JSON.stringify(rows).replace(/"/g,'&quot;')})">✅ Importar ${rows.length} posição(ões)</button>`:''}
+  `;
+}
+
+function importarPosicoes(rows){
+  let count=0;
+  rows.forEach(r=>{
+    POSICOES.push({
+      id:genId('POS'),
+      acao: r.acao||r.Acao||'Criar',
+      empresa: r.empresa||r.Empresa||'',
+      estabelecimento: r.estabelecimento||r.Estabelecimento||'',
+      uo: r.uo||r.UO||r['Unidade Organizacional']||'',
+      cargo: r.cargo||r.Cargo||'',
+      gestor: r.gestor||r.Gestor||'',
+      cc: r.cc||r.CC||r['Centro de Custo']||'',
+      tipo: r.tipo||r.Tipo||'SG&A',
+      aprovacao_sga: (r.aprovacao_sga||r.AprovacaoSGA||'').toString().toLowerCase()==='sim',
+      motivo: r.motivo||r.Motivo||'Importação em massa',
+      obs: r.obs||r.Obs||'',
+      status:'pendente',
+      criado_por:currentUser.id,
+      data_solic:new Date().toISOString().slice(0,10),
+    });
+    count++;
+  });
+  toast(`${count} posição(ões) importada(s) com sucesso!`,'ok');
+  buildNav();
+  navigateTo('lista');
+}
+
+// ============================================================
+// LISTA DE POSIÇÕES
+// ============================================================
+function renderLista(el){
+  const role=currentUser.role;
+  const pendentes=POSICOES.filter(p=>p.status==='pendente').length;
+  const aprovadas=POSICOES.filter(p=>p.status==='aprovada').length;
+  const infra=SOLICITACOES_INFRA.filter(s=>s.status==='pendente').length;
+
+  el.innerHTML=`
+  <div class="hero">
+    <h1>📋 Posições — Gestão</h1>
+    <p>Visualize, aprove e gerencie todas as solicitações de posições.</p>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi-card c-yellow"><div class="kpi-lbl">Pendentes</div><div class="kpi-val">${pendentes}</div><div class="kpi-sub">Aguardando aprovação</div></div>
+    <div class="kpi-card c-green"><div class="kpi-lbl">Aprovadas</div><div class="kpi-val">${aprovadas}</div><div class="kpi-sub">Prontas para LG</div></div>
+    <div class="kpi-card c-purple"><div class="kpi-lbl">Total</div><div class="kpi-val">${POSICOES.length}</div><div class="kpi-sub">Todas as posições</div></div>
+    ${infra>0?`<div class="kpi-card c-coral"><div class="kpi-lbl">Novas UO/Cargo</div><div class="kpi-val">${infra}</div><div class="kpi-sub">Aguardam criação</div></div>`:''}
+  </div>
+
+  ${infra>0?renderInfraPendente():''}
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+    <div style="font-family:'Nunito',sans-serif;font-size:14px;font-weight:800">Posições (${POSICOES.length})</div>
+    <div class="btn-group">
+      <button class="btn btn-primary btn-sm" onclick="exportarPosicoes()">⬇️ Exportar XLSX</button>
+      ${role==='hrops'?`<button class="btn btn-green btn-sm" onclick="aprovarTodas()">✅ Aprovar Pendentes</button>`:''}
+    </div>
+  </div>
+  <div class="tbl-wrap"><div class="tbl-scroll">
+  <table>
+    <thead><tr>
+      <th>ID</th><th>Ação</th><th>UO</th><th>Cargo</th><th>Empresa</th>
+      <th>Tipo</th><th>SGA?</th><th>Status</th><th>Solicitante</th><th>Data</th>
+      ${role!=='gestor'?'<th>Ações</th>':''}
+    </tr></thead>
+    <tbody>
+    ${POSICOES.length===0?`<tr><td colspan="11" style="text-align:center;padding:30px;color:var(--text-light)">Nenhuma posição encontrada</td></tr>`:''}
+    ${POSICOES.map(p=>`<tr>
+      <td><code style="font-size:11px;background:var(--purple-xlight);padding:2px 6px;border-radius:4px">${p.id}</code></td>
+      <td><span class="badge ${p.acao==='Criar'?'badge-green':'badge-blue'}">${p.acao}</span></td>
+      <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis">${p.uo||'—'}</td>
+      <td style="font-weight:700">${p.cargo||'—'}</td>
+      <td style="font-size:11px;color:var(--text-light)">${(p.empresa||'').split(' ').slice(0,2).join(' ')}</td>
+      <td><span class="badge ${p.tipo==='SG&A'?'badge-purple':'badge-blue'}">${p.tipo||'—'}</span></td>
+      <td>${p.aprovacao_sga?'✅':'—'}</td>
+      <td>${stBadge(p.status)}</td>
+      <td style="font-size:11px">${getUser(p.criado_por).nome}</td>
+      <td style="font-size:11px">${fmtDate(p.data_solic)}</td>
+      ${role!=='gestor'?`<td>
+        <div class="btn-group">
+          <button class="btn btn-gray btn-sm" onclick="verPosicao('${p.id}')">👁</button>
+          ${p.status==='pendente'&&(role==='hrbp'||role==='hrops')?`
+          <button class="btn btn-green btn-sm" onclick="aprovarPos('${p.id}')">✅</button>
+          <button class="btn btn-coral btn-sm" onclick="reprovarPos('${p.id}')">❌</button>`:''}
+        </div>
+      </td>`:''}
+    </tr>`).join('')}
+    </tbody>
+  </table>
+  </div></div>
+  `;
+}
+
+function renderInfraPendente(){
+  const infra=SOLICITACOES_INFRA.filter(s=>s.status==='pendente');
+  if(!infra.length) return '';
+  return `
+  <div class="card" style="border-color:var(--coral);margin-bottom:18px">
+  <div class="card-header"><div class="card-icon">🔔</div><div><h2>Solicitações de Nova UO / Cargo / Estabelecimento</h2><p>Pendentes de criação no sistema LG</p></div></div>
+  <div class="card-body">
+  ${infra.map(s=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div>
+        <span class="badge badge-coral" style="margin-right:8px">${s.tipo.toUpperCase()}</span>
+        <strong>${s.nome}</strong>
+        <span style="font-size:11px;color:var(--text-light);margin-left:8px">por ${getUser(s.criado_por).nome} · ${fmtDate(s.criado_em)}</span>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-green btn-sm" onclick="resolverInfra('${s.id}','aprovada')">✅ Criado no LG</button>
+        <button class="btn btn-coral btn-sm" onclick="resolverInfra('${s.id}','reprovada')">❌ Reprovar</button>
+      </div>
+    </div>`).join('')}
+  </div></div>`;
+}
+
+function resolverInfra(id, status){
+  const s=SOLICITACOES_INFRA.find(x=>x.id===id);
+  if(s){ s.status=status; toast(status==='aprovada'?`"${s.nome}" marcado como criado no LG!`:`Solicitação reprovada.`, status==='aprovada'?'ok':'wa'); navigateTo('lista'); }
+}
+
+function verPosicao(id){
+  const p=POSICOES.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('modal-pos-title').textContent=p.cargo+' · '+p.id;
+  document.getElementById('modal-pos-body').innerHTML=`
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+    ${stBadge(p.status)}
+    <span class="badge ${p.tipo==='SG&A'?'badge-purple':'badge-blue'}">${p.tipo}</span>
+    <span class="badge ${p.acao==='Criar'?'badge-green':'badge-blue'}">${p.acao}</span>
+    ${p.aprovacao_sga?'<span class="badge badge-green">Aprovação SGA</span>':''}
+  </div>
+  <div class="grid-2" style="gap:10px">
+    ${row('Empresa',p.empresa)} ${row('Estabelecimento',p.estabelecimento)}
+    ${row('UO',p.uo)} ${row('Cargo',p.cargo)}
+    ${row('Gestor',p.gestor||'—')} ${row('Centro de Custo',p.cc)}
+    ${row('Data Solicitação',fmtDate(p.data_solic))} ${row('Solicitante',getUser(p.criado_por).nome)}
+    ${row('Motivo',p.motivo)} ${p.obs?row('Obs',p.obs):''}
+  </div>`;
+  document.getElementById('modal-pos-footer').innerHTML=`
+    ${p.status==='pendente'&&(currentUser.role==='hrbp'||currentUser.role==='hrops')?`
+    <button class="btn btn-green" onclick="aprovarPos('${p.id}');closeModal('modal-pos')">✅ Aprovar</button>
+    <button class="btn btn-coral" onclick="reprovarPos('${p.id}');closeModal('modal-pos')">❌ Reprovar</button>`:''}
+    <button class="btn btn-gray" onclick="closeModal('modal-pos')">Fechar</button>
+  `;
+  openModal('modal-pos');
+}
+
+function aprovarPos(id){
+  const p=POSICOES.find(x=>x.id===id);
+  if(p){ p.status='aprovada'; toast(`Posição "${p.cargo}" aprovada!`,'ok'); buildNav(); navigateTo('lista'); }
+}
+function reprovarPos(id){
+  const p=POSICOES.find(x=>x.id===id);
+  if(!p) return;
+  const m=prompt('Motivo da reprovação:');
+  if(!m) return;
+  p.status='reprovada'; p.obs=(p.obs?p.obs+' | ':'')+m;
+  toast('Posição reprovada.','wa'); buildNav(); navigateTo('lista');
+}
+function aprovarTodas(){
+  const n=POSICOES.filter(p=>p.status==='pendente').length;
+  if(!n){ toast('Nenhuma pendente.','wa'); return; }
+  if(!confirm(`Aprovar todas as ${n} posições pendentes?`)) return;
+  POSICOES.filter(p=>p.status==='pendente').forEach(p=>p.status='aprovada');
+  toast(`${n} posições aprovadas!`,'ok'); buildNav(); navigateTo('lista');
+}
+
+function exportarPosicoes(){
+  if(typeof XLSX==='undefined'){ toast('Biblioteca não carregada.','err'); return; }
+  const cols=['id','acao','empresa','estabelecimento','uo','cargo','gestor','cc','tipo','aprovacao_sga','motivo','status','data_solic','criado_por','obs'];
+  const data=[cols,...POSICOES.map(p=>cols.map(c=>c==='criado_por'?getUser(p[c]).nome:c==='aprovacao_sga'?p[c]?'Sim':'Não':p[c]||''))];
+  const ws=XLSX.utils.aoa_to_sheet(data);
+  ws['!cols']=cols.map(()=>({wch:22}));
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Posições');
+  XLSX.writeFile(wb,'posicoes_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  toast('Exportação concluída!','ok');
+}
+
+// ============================================================
+// USUÁRIOS
+// ============================================================
+function renderUsuarios(el){
+  el.innerHTML=`
+  <div class="hero"><h1>👥 Gestão de Usuários</h1><p>Crie e gerencie os acessos ao sistema de posições.</p></div>
+  <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+    <button class="btn btn-primary" onclick="abrirNovoUsuario()">+ Novo Usuário</button>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px">
+  ${USERS.map(u=>`
+    <div class="card" style="margin-bottom:0;padding:16px 18px;display:flex;align-items:center;gap:12px">
+      <div style="width:40px;height:40px;border-radius:50%;background:${ROLES[u.role]?.color||'#9186B8'};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;flex-shrink:0">
+        ${u.nome.split(' ').map(w=>w[0]).slice(0,2).join('')}
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:800;font-size:13.5px">${u.nome}</div>
+        <div style="font-size:11px;color:var(--text-light)">${u.email}</div>
+        <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">
+          <span class="badge" style="background:${ROLES[u.role]?.color||'#9186B8'}22;color:${ROLES[u.role]?.color||'#9186B8'}">${ROLES[u.role]?.label||u.role}</span>
+          <span class="badge ${u.ativo?'badge-green':'badge-coral'}">${u.ativo?'Ativo':'Inativo'}</span>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-gray btn-sm" onclick="abrirNovoUsuario('${u.id}')">✏️</button>
+        ${u.id!==currentUser.id?`<button class="btn btn-gray btn-sm" onclick="toggleUser('${u.id}')">${u.ativo?'🔒':'🔓'}</button>`:''}
+      </div>
+    </div>`).join('')}
+  </div>
+  <div class="card" style="margin-top:18px">
+  <div class="card-header"><div class="card-icon">🔑</div><div><h2>Credenciais (Demo)</h2><p>Senhas dos usuários padrão</p></div></div>
+  <div class="card-body">
+  <div class="tbl-wrap"><div class="tbl-scroll">
+  <table><thead><tr><th>Role</th><th>E-mail</th><th>Senha</th></tr></thead><tbody>
+  ${USERS.map(u=>`<tr>
+    <td><span class="badge" style="background:${ROLES[u.role]?.color||'#9186B8'}22;color:${ROLES[u.role]?.color||'#9186B8'}">${ROLES[u.role]?.label||u.role}</span></td>
+    <td>${u.email}</td>
+    <td><code style="background:var(--purple-xlight);padding:2px 8px;border-radius:4px">${u.senha}</code></td>
+  </tr>`).join('')}
+  </tbody></table></div></div>
+  </div></div>`;
+}
+
+function toggleUser(id){ const u=USERS.find(x=>x.id===id); if(u){u.ativo=!u.ativo;toast(`Usuário ${u.ativo?'ativado':'desativado'}.`,'ok');navigateTo('usuarios');} }
+
+function abrirNovoUsuario(editId){
+  const u=editId?USERS.find(x=>x.id===editId):null;
+  document.getElementById('modal-user-title').textContent=u?'Editar Usuário':'Novo Usuário';
+  document.getElementById('modal-user-body').innerHTML=`
+  <div class="grid-2" style="gap:14px">
+    <div class="field span-2"><label>Nome Completo <span class="req">*</span></label><input type="text" id="nu-nome" value="${u?u.nome:''}"></div>
+    <div class="field"><label>E-mail <span class="req">*</span></label><input type="email" id="nu-email" value="${u?u.email:''}"></div>
+    <div class="field"><label>Senha ${u?'(em branco = manter)':''} <span class="req">*</span></label><input type="password" id="nu-senha"></div>
+    <div class="field"><label>Role <span class="req">*</span></label>
+      <select id="nu-role">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}"${u&&u.role===k?' selected':''}>${v.label}</option>`).join('')}</select>
+    </div>
+    <div class="field"><label>Área</label>
+      <input type="text" id="nu-area" value="${u?u.area||'':''}" placeholder="Ex: DIGITAL">
+    </div>
+  </div>`;
+  document.getElementById('modal-user-footer').innerHTML=`
+    <button class="btn btn-gray" onclick="closeModal('modal-user')">Cancelar</button>
+    <button class="btn btn-primary" onclick="salvarUser('${editId||''}')">💾 Salvar</button>`;
+  openModal('modal-user');
+}
+
+function salvarUser(editId){
+  const nome=document.getElementById('nu-nome').value.trim();
+  const email=document.getElementById('nu-email').value.trim().toLowerCase();
+  const senha=document.getElementById('nu-senha').value;
+  const role=document.getElementById('nu-role').value;
+  const area=document.getElementById('nu-area').value.trim();
+  if(!nome||!email){toast('Nome e e-mail são obrigatórios.','err');return;}
+  if(editId){ const u=USERS.find(x=>x.id===editId); if(u){u.nome=nome;u.email=email;u.role=role;u.area=area;if(senha)u.senha=senha;} }
+  else{ if(!senha){toast('Defina uma senha.','err');return;} USERS.push({id:'u'+Date.now(),nome,email,senha,role,area,ativo:true}); }
+  toast('Usuário salvo!','ok');
+  closeModal('modal-user');
+  navigateTo('usuarios');
+}
+
+// ============================================================
+// MODAL + TOAST
+// ============================================================
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.addEventListener('click',e=>{if(e.target.classList.contains('modal-bg'))e.target.classList.remove('open')});
+
+function toast(msg,type='ok'){
+  const c=document.getElementById('toast');
+  const el=document.createElement('div');
+  el.className='toast-item '+type;
+  el.innerHTML={ok:'✅',err:'❌',wa:'⚠️'}[type]+' '+msg;
+  c.appendChild(el);
+  setTimeout(()=>{el.style.animation='tOut .3s ease forwards';setTimeout(()=>el.remove(),300)},3500);
+}
+
+// ============================================================
+// BOOT
+// ============================================================
+document.addEventListener('DOMContentLoaded',()=>{
+  // Injetar logo
+  const logoB64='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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAnxKi8+JUAAAAAAAAAAAAAAAAAAATT5QmnyCwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE+JUXnxKgAAAAAAAAAAAAAAAAAACafKE0+QWAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAnxKi8+JUAAAAAAAAAAAAAAAAAAATT5QmnyCwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE+JUXnxKgAAAAAAAAAAAAAAAAAACafKE0+QWAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAnxKi8+JUAAAAAAAAAAAAAAAAAAATT5QmnyCwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE+JUXnxKgAAAAAAAAAAAAAAAAAACY8oAX5g5hQBfmDmFAF+YOYUAX5g5hQBfmDmFAF+YOYUAX5g5hQBfmDmFAF+YOYUAX5g5hQBfmDmFAF+YOYUAX5g5hQBfmDmFAF+YOYUAX5g5hQBfmDmFAF+YOYUAX5g5hQBfmDmFAF+YOYUAX5g5hQBfmDmFAF+YOYUAX5g5hQBfmDmFAF+YOYUAX5g5hQBfmDmFAF+YOYUAX5g5hQBfmDmFAF+YOYUAX5g5hQBfmDmFAF+YOYUAX5g5hQBfmDmFAF+YOYUAX5g5hQBfmDmFAF+YOYUAX5g5hQBfmDmFAF+YOYUAX5g5hQBaZjhUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/Z';
+  document.getElementById('login-logo-img').src='data:image/jpeg;base64,'+logoB64;
+  document.getElementById('hdr-logo').src='data:image/jpeg;base64,'+logoB64;
+
+  const saved=sessionStorage.getItem('pl_pos_user');
+  if(saved){
+    try{
+      const p=JSON.parse(saved);
+      const u=USERS.find(x=>x.id===p.id&&x.ativo);
+      if(u){currentUser=u;initApp();return;}
+    }catch(e){}
+  }
+  document.getElementById('login-overlay').style.display='flex';
+});
+</script>
+</body>
+</html>
